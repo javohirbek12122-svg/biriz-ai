@@ -45,6 +45,9 @@ function check(d){
   requireOk(key(l.id)&&str(l.name,60)&&l.name.trim()&&str(l.origin,100)&&str(l.note)&&ts(l.ts)&&num(l.weight)&&num(l.price,0,1e8)&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&day(l.date+'T12:00')===l.date)
   requireOk(Array.isArray(l.sample)&&l.sample.length<=500&&l.sample.every(x=>Number.isFinite(x)&&x>0&&x<=500),'Namuna uchun 1 dan 500 tagacha musbat diametr kiriting (500 mm gacha).')
   requireOk(!l.photo||typeof l.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(l.photo))
+  if(l.water!==undefined){
+   requireOk(Array.isArray(l.water)&&l.water.every(r=>num(r.plan)&&num(r.used,0)&&ts(r.ts)&&str(r.note)),'Suv sarfi yozuvini tekshiring.')
+  }
   if(l.scans!==undefined){
    requireOk(Array.isArray(l.scans))
    for(const row of l.scans){
@@ -56,6 +59,7 @@ function check(d){
   requireOk(available(d,l)>=0,'Omborda yetarli mahsulot yo‘q.')
  }
  for(let o of d.orders){
+  if(o.offer!==undefined)requireOk(str(o.offer,13)&&/^BZ-\d{1,10}$/.test(o.offer))
   let l=lotBy(d,o.lot)
   requireOk(key(o.id)&&l&&num(o.qty)&&num(o.price,1,1e8)&&num(o.mm,1,500)&&ts(o.ts)&&str(o.buyer,100)&&o.buyer.trim()&&str(o.note)&&Array.isArray(o.events))
   requireOk(o.sent===0||ts(o.sent)&&!o.cancel)

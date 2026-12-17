@@ -45,6 +45,7 @@ function lotDetail(id){
  ${l.sample.length?`<p class="muted">Diametrlar (mm) · ${l.sample.join(', ')}</p>`:''}${l.note?'<p>'+esc(l.note)+'</p>':''}
  <div class="actions foot">${button('Tahrirlash',`lotForm('${id}')`,'edit','outline')}${available(db,l)?button('Yangi buyurtma',`orderForm('${id}')`,'plus','primary'):''}</div>
  ${l.scans?.length?'<h3>BirIz Vision</h3>'+l.scans.map((s,i)=>`<button class="wideitem" onclick="showScan('${id}',${i})"><span>${time(s.ts)}</span>${s.points.length} dona${icon('next',16)}</button>`).join(''):''}
+ <div class="actions foot">${button('Suv sarfi',`fieldBook('${id}')`,'cal','outline')}${button('SavdoPilot',`pilotLot('${id}')`,'spark','outline')}</div>
  <h3>Partiya buyurtmalari</h3>${quickOrders(arr)}`)
 }
 function quality(l,mm,g){
@@ -92,6 +93,7 @@ const kinds={pay:'To‘lov',back:'Mahsulot qaytimi',refund:'Pul qaytarish'}
 function detail(id){
  const o=getOrder(id),l=getLot(o.lot),a=stats(o),draft=!o.sent&&!o.cancel,s=status(o)
  let actions=[
+ !o.cancel?button('Rasm',`studio('${id}')`,'image','outline'):'',
  draft?button('Tahrirlash',`orderForm('${l.id}','${id}')`,'edit','outline'):'',
  !o.cancel?button('Chop etish / PDF',`printOrder('${id}')`,'print','outline'):'',
  !o.cancel?button('Nusxalash',`copyOffer('${id}')`,'copy','outline'):''
@@ -202,6 +204,6 @@ function help(){
  ${mode==='demo'&&getOrder('BZ-1018')?button('A17 misolini ochish',"detail('BZ-1018')",'list','primary'):button('Rejimni tanlash','workspace()','switch','primary')}`)
 }
 window.addEventListener('resize',paintPlot)
-window.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);if(e.key==='/'&&!dlg.open&&!e.target.matches('input, textarea, select')){e.preventDefault();searchBox()}})
+window.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);if(e.key==='/'&&!document.body.classList.contains('front')&&!dlg.open&&!e.target.matches('input, textarea, select')){e.preventDefault();searchBox()}})
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}})
-boot()
+const ready=boot()

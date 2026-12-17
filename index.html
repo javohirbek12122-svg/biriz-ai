@@ -2,11 +2,84 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#137553"><title>BirIz AI — Savdo va ombor</title>
-<meta name="description" content="BirIz AI • meva partiyalari, buyurtma va hisob-kitob uchun mahalliy demo.">
-<link rel="stylesheet" href="src/style.css">
+<meta name="theme-color" content="#0a2819"><title>BirIz AI — Meva savdosi bir ekotizimda</title>
+<meta name="description" content="BirIz AI orqali olmani sanang, partiyani xaridor talabiga solishtiring, narx taklifi tuzing va to‘lovlarni kuzating.">
+<link rel="stylesheet" href="src/style.css?v=2.0.0">
+<link rel="stylesheet" href="src/site.css?v=2.0.0">
 </head>
-<body>
+<body class="front">
+<div id="landing">
+ <div class="orchard" id="bosh">
+  <div class="orchard-photo">
+   <button class="focus-fruit" onclick="openTool('vision')" aria-label="BirIz Vision bilan sanashni sinash">
+    <span class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="readout"><span data-icon="scan"></span><span><b>Gala olmasi</b><small>A17 · 620 kg · Namuna</small></span></span>
+   </button>
+  </div>
+  <div class="wrap">
+   <div class="mast" role="navigation" aria-label="Sayt menyusi">
+    <a href="#bosh" class="wordmark" aria-label="BirIz AI bosh sahifasi"></a>
+    <div class="site-nav" id="siteNav">
+     <div class="drop-holder">
+      <button id="selector" aria-expanded="false" aria-controls="toolsMenu" onclick="toggleTools()">Ekotizim <span data-icon="down"></span></button>
+      <div id="toolsMenu" hidden></div>
+     </div>
+     <a href="#jarayon">Qanday ishlaydi</a><a href="#sohalar">Kimlar uchun</a><a href="#savollar">Savollar</a>
+    </div>
+    <button class="app-link" onclick="go('home')"><span data-icon="grid"></span>Ish maydoni</button>
+    <button id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="siteNav" onclick="mobileNav()"><span data-icon="menu"></span></button>
+   </div>
+   <div class="pitch">
+    <span class="overline"><span data-icon="spark"></span> Meva savdosi uchun AI platforma</span>
+    <h1>Meva savdosi<br><strong>bir ekotizimda.</strong></h1>
+    <p>Xaridor so‘rovini tahlil qiling, hosilni saralang va ombordagi mevalar uchun narx taklifini tayyorlang.</p>
+    <div class="hero-actions">
+     <button class="cta" onclick="pilot()">Bepul boshlash <span data-icon="arrow"></span></button>
+     <button class="cta ghost" onclick="tour(0)"><span data-icon="play"></span>Demoni ko‘rish</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="wrap ecosystem" id="ekotizim">
+  <div class="site-head"><h2>BirIz ekotizimi</h2>
+   <div class="rail-arrows">
+    <button onclick="slideTools(-1)" aria-label="Oldingi modullar" data-icon="arrow"></button>
+    <button onclick="slideTools(1)" aria-label="Keyingi modullar" data-icon="arrow"></button>
+   </div>
+  </div>
+  <div id="products" aria-label="Ekotizim modullari"></div>
+ </div>
+ <div class="story" id="jarayon">
+  <div class="wrap duo">
+   <div><div class="kicker">Qanday ishlaydi</div>
+    <h2>Bitta xabardan<br>tayyor taklifgacha</h2>
+    <p>Xaridor yozgan xabarni kiriting. SavdoPilot nav, vazn va diametrni ajratadi. Mos partiyalar va narxni tekshirib, taklifni saqlaysiz.</p>
+    <button class="text-action" onclick="tour(0)">Bosqichlarni ko‘rish <span data-icon="arrow"></span></button>
+   </div>
+   <form id="siteAsk" onsubmit="event.preventDefault();pilot(this.elements.message.value,true)">
+    <div class="ask-title"><span data-icon="spark"></span> SavdoPilot</div>
+    <label for="siteMessage">Xaridor xabari</label>
+    <textarea rows="3" name="message" id="siteMessage" maxlength="1200" required>1 tonna Gala olmasi kerak, diametri kamida 70 mm. Narxi qancha?</textarea>
+    <button type="submit" class="cta">Tahlil qilish <span data-icon="arrow"></span></button>
+   </form>
+  </div>
+ </div>
+ <div class="wrap profiles" id="sohalar">
+  <h2>Kimlar uchun?</h2>
+  <div id="personas"></div>
+ </div>
+ <div class="wrap questions" id="savollar">
+  <h2>Ko‘p so‘raladigan savollar</h2>
+  <div>
+   <details><summary>BirIz AI’dan bepul foydalansa bo‘ladimi?</summary><p>Ha. Ro‘yxatdan o‘tmasdan namuna bilan sinab ko‘ring. Ish maydonida “Demo rejimi” orqali “Mening omborim”ga o‘tib, o‘z partiyalaringizni qo‘shishingiz mumkin.</p></details>
+   <details><summary>Yordamchi qanday ishlaydi?</summary><p>Mahalliy matn klassifikatori so‘rov turini topadi. Nav, vazn va o‘lcham qoidalar bilan ajratiladi. Narx ombordagi yozuvlarga asoslanadi. Taklifni saqlashdan oldin har bir qiymatni tekshirish mumkin.</p></details>
+   <details><summary>Suratdan olma sifati ham aniqlanadimi?</summary><p>Vision bir xil fonda alohida turgan olmalarni rangi va shakli bo‘yicha sanaydi. Nav va vaznni o‘zingiz kiritasiz. Diametr bo‘yicha moslik qo‘lda o‘lchangan namunadan hisoblanadi. Namuna butun partiya sifatini kafolatlamaydi.</p></details>
+   <details><summary>Ma’lumotlarim qayerda saqlanadi?</summary><p>Yozuvlar va rasmlar shu brauzerning IndexedDB xotirasida saqlanadi. Boshqa qurilmalarga avtomatik o‘tmaydi. Brauzer ma’lumotlarini tozalashdan oldin ish maydonidagi sozlamalardan zaxira nusxasini yuklab oling.</p></details>
+   <details><summary>Taklif xaridorga o‘zi yuboriladimi?</summary><p>Taklifni nusxalab, rasm yoki PDF shaklida o‘zingiz yuborasiz. Jo‘natish va to‘lovlar faqat ichki qayd sifatida tasdiqlanadi. Sayt pul o‘tkazmaydi.</p></details>
+  </div>
+ </div>
+ <footer><div class="wrap"><a class="wordmark" href="#bosh" aria-label="BirIz AI bosh sahifasi"></a><a href="#ekotizim">Ekotizim</a><a href="#savollar">Savollar</a><button class="cta" onclick="pilot()">Bepul boshlash <span data-icon="arrow"></span></button></div></footer>
+</div>
 <div id="shade" onclick="menu(false)"></div>
 <aside id="nav"></aside>
 <div class="work">
@@ -16,11 +89,15 @@
 <dialog id="popup" aria-labelledby="popTitle"></dialog>
 <div id="toast" role="status"></div>
 <div id="print"></div>
-<script src="src/model.js"></script>
-<script src="src/art.js"></script>
-<script src="src/ui.js"></script>
-<script src="src/storage.js"></script>
-<script src="src/detect.js?v=1.1.1"></script>
-<script src="src/vision.js"></script>
-<script src="src/forms.js"></script>
+<script src="src/model.js?v=2.0.0"></script>
+<script src="src/art.js?v=2.0.0"></script>
+<script src="src/ui.js?v=2.0.0"></script>
+<script src="src/storage.js?v=2.0.0"></script>
+<script src="src/detect.js?v=2.0.0"></script>
+<script src="src/vision.js?v=2.0.0"></script>
+<script src="src/engine.js?v=2.0.0"></script>
+<script src="src/site.js?v=2.0.0"></script>
+<script src="src/pilot.js?v=2.0.0"></script>
+<script src="src/modules.js?v=2.0.0"></script>
+<script src="src/forms.js?v=2.0.0"></script>
 </body></html>
