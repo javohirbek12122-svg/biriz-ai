@@ -45,6 +45,14 @@ function check(d){
   requireOk(key(l.id)&&str(l.name,60)&&l.name.trim()&&str(l.origin,100)&&str(l.note)&&ts(l.ts)&&num(l.weight)&&num(l.price,0,1e8)&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&day(l.date+'T12:00')===l.date)
   requireOk(Array.isArray(l.sample)&&l.sample.length<=500&&l.sample.every(x=>Number.isFinite(x)&&x>0&&x<=500),'Namuna uchun 1 dan 500 tagacha musbat diametr kiriting (500 mm gacha).')
   requireOk(!l.photo||typeof l.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(l.photo))
+  if(l.scans!==undefined){
+   requireOk(Array.isArray(l.scans))
+   for(const row of l.scans){
+    requireOk(ts(row.ts)&&num(row.automatic,0,200)&&typeof row.example==='boolean')
+    requireOk(typeof row.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(row.photo))
+    requireOk(Array.isArray(row.points)&&row.points.length<=200&&row.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=800&&p.y>=0&&p.y<=800))
+   }
+  }
   requireOk(available(d,l)>=0,'Omborda yetarli mahsulot yo‘q.')
  }
  for(let o of d.orders){

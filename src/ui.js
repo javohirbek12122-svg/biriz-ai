@@ -1,36 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id),dlg=$('popup'),main=$('main')
-const pages={home:['grid','Bosh sahifa'],stock:['box','Ombor'],orders:['bag','Buyurtmalar'],billing:['wallet','Hisob-kitob'],report:['chart','Hisobotlar'],history:['history','Faoliyat tarixi']}
+const pages={home:['grid','Bosh sahifa'],stock:['box','Ombor'],vision:['camera','BirIz Vision'],orders:['bag','Buyurtmalar'],billing:['wallet','Hisob-kitob'],report:['chart','Hisobotlar'],history:['history','Faoliyat tarixi']}
 let page='home',range=7,metric='sales',filter='',query='',db,mode,revision,volatile=false,bad=false
 let timer
-const key=()=> 'biriz-v1-'+mode
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
-function loadDB(target){
- revision=null;volatile=false;
- bad=false;mode=target
- try{
-  localStorage.setItem('biriz-mode',mode)
-  revision=localStorage.getItem(key())
-  db=revision?JSON.parse(revision):mode==='demo'?seed():blank()
-  check(db)
-  if(!revision){revision=JSON.stringify(db);localStorage.setItem(key(),revision)}
- }catch(e){if(revision!==null&&localStorageAvailable()){bad=true;db=blank()}else{volatile=true;db=mode==='demo'?seed():blank()}}
-}
-function localStorageAvailable(){try{localStorage.setItem('biriz-test','1');localStorage.removeItem('biriz-test');return true}catch{return false}}
-function save(fn,message){
- try{
-  requireOk(!bad,'Saqlangan ma’lumotlarni o‘qib bo‘lmadi.')
-  let next=JSON.parse(JSON.stringify(db));fn(next);check(next)
-  if(!volatile){
-   if(localStorage.getItem(key())!==revision){dlg.close();loadDB(mode);render();throw Error('Boshqa oynada o‘zgarish bo‘ldi. Qayta tekshiring.')}
-   let value=JSON.stringify(next);localStorage.setItem(key(),value);revision=value
-  }
-  db=next;dlg.close();render();toast(message);return true
- }catch(e){fail(e.name==='QuotaExceededError'?'Brauzer xotirasi to‘ldi. Saqlanmadi. Surat hajmini kamaytiring.':e.message);return false}
-}
 function fail(s){if(dlg.open&&$('fail')){$('fail').textContent=s;$('fail').scrollIntoView({block:'nearest'})}else toast(s)}
 function menu(on){document.body.classList.toggle('open',on)}
-function go(p,f=''){page=p;filter=f;query='';dlg.close();menu(false);render();window.scrollTo(0,0)}
+function go(p,f=''){if(page==='vision'&&p!=='vision')clearVision();page=p;filter=f;query='';dlg.close();menu(false);render();window.scrollTo(0,0)}
 function button(s,act,key='',cls=''){return `<button type="button" class="btn ${cls}" onclick="${act}">${key?icon(key,18):''}${s}</button>`}
 function smallButton(title,key,act){return `<button type="button" class="small" aria-label="${title}" title="${title}" onclick="${act}">${icon(key,20)}</button>`}
 function empty(msg,action=''){return `<div class="empty">${icon('box',32)}<span>${msg}</span>${action}</div>`}
@@ -44,15 +20,16 @@ function options(entries,sel){return entries.map(([v,s])=>`<option value="${esc(
 function render(){
  const a=summary(db)
  $('nav').innerHTML=`<button class="logo" onclick="go('home')">${logo}BirIz <em>AI</em></button>
- <nav>${Object.entries(pages).map(([k,[i,t]],j)=>(j===0?'<h4>Asosiy</h4>':j===4?'<h4>Tahlil</h4>':'')+`<button class="${page===k?'active':''}" onclick="go('${k}')">${icon(i,21)}${t}</button>`).join('')}
+ <nav>${Object.entries(pages).map(([k,[i,t]],j)=>(j===0?'<h4>Asosiy</h4>':j===5?'<h4>Tahlil</h4>':'')+`<button class="${page===k?'active':''}" onclick="go('${k}')">${icon(i,21)}${t}</button>`).join('')}
  <div class="sep"></div><button onclick="settings()">${icon('settings')}Sozlamalar</button><button onclick="help()">${icon('help')}Yordam</button></nav>
  ${fields()}`
  $('top').innerHTML=`<button class="small mobile" aria-label="Menyu" onclick="menu(true)">${icon('menu',24)}</button>
  <button class="global" onclick="searchBox()">${icon('search')}<span>Buyurtma yoki partiya qidirish...</span><kbd>/</kbd></button>
  <div class="end flex"><button class="badge" onclick="workspace()">${icon('store',16)}<span>${mode==='demo'?'Demo rejimi':'Mening omborim'}</span>${icon('down',14)}</button><button class="bell" onclick="alerts()" aria-label="Bildirishnomalar">${icon('bell',22)}${a.due||a.credit||db.orders.some(o=>status(o)==='Taklif')?'<i></i>':''}</button><button class="profile" onclick="settings()"><b>B</b><span>Profil</span>${icon('down',16)}</button></div>`
- const actions=page==='home'||page==='orders'?[page==='home'?button('Partiya qo‘shish','lotForm()','box','outline'):'',button('Yangi buyurtma','orderForm()','plus','primary')].join(''):page==='stock'?button('Partiya qo‘shish','lotForm()','plus','primary'):page==='billing'||page==='report'?button('CSV yuklash','csv()','download','outline'):''
+ const actions=page==='vision'?'<span class="badge">Qurilmada ishlaydi</span>':page==='home'||page==='orders'?[page==='home'?button('Partiya qo‘shish','lotForm()','box','outline'):'',button('Yangi buyurtma','orderForm()','plus','primary')].join(''):page==='stock'?button('Partiya qo‘shish','lotForm()','plus','primary'):page==='billing'||page==='report'?button('CSV yuklash','csv()','download','outline'):''
  main.innerHTML=`${bad||volatile?'<p class="warn">'+(bad?'Ma’lumotlar shikastlangan. Asl nusxani sozlamalardan yuklab oling.':'Brauzer xotirasi yopiq. Ma’lumotlar faqat sahifa yopilguncha saqlanadi.')+'</p>':''}<div class="heading"><div><h1>${pages[page][1]}</h1><div class="subdate">${icon('cal',16)}${date(stamp(),true)}, ${weekdays[new Date().getDay()].toLowerCase()}</div></div><div class="actions">${actions}</div></div>
- ${page==='home'||page==='report'?cards(a)+charts()+(page==='home'?`<section class="card"><div class="cap"><h2>So‘nggi buyurtmalar</h2><button class="link" onclick="go('orders')">Barchasini ko‘rish ${icon('next',15)}</button></div>${orderTable(db.orders.slice(0,5))}</section>`:report(a)):page==='history'?historyPage():page==='billing'?finance(a)+listPage():listPage()}`
+ ${page==='vision'?visionPage():page==='home'||page==='report'?cards(a)+charts()+(page==='home'?`<section class="card"><div class="cap"><h2>So‘nggi buyurtmalar</h2><button class="link" onclick="go('orders')">Barchasini ko‘rish ${icon('next',15)}</button></div>${orderTable(db.orders.slice(0,5))}</section>`:report(a)):page==='history'?historyPage():page==='billing'?finance(a)+listPage():listPage()}`
+ if(page==='vision')startVision()
  if($('plot'))paintPlot()
  if($('list'))refreshList()
 }

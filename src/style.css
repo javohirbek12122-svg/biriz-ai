@@ -98,3 +98,17 @@ tbody td:not(:first-child,:last-child):before{content:attr(data-col);display:blo
 tbody tr{gap:10px}
 td:first-child{align-self:start}td:first-child small{white-space:normal}
 }
+.visionGrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(312px,1fr);gap:var(--gap)}
+.visionGrid .inset>label,.visionGrid .actions,.visionGrid .notice{margin-top:17px}
+.visionGrid .btn{font-size:14px;flex-direction:row;align-items:center;cursor:pointer}
+.pickers label{position:relative;overflow:hidden}
+.pickers input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.pickers label:focus-within{outline:3px solid #64c4a3}
+.canvasFrame{margin:18px 0 12px;background:#f7f9f7;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#picture,#past{display:block;max-width:100%;width:auto;max-height:58vh;margin:auto;cursor:crosshair;touch-action:manipulation}
+#picture{width:100%;max-height:none}
+#diameter{padding:0;accent-color:var(--green)}
+.scanTotal{color:var(--green);font-size:21px;margin:13px 0 0}.scanTotal strong{font-size:42px;letter-spacing:-1.4px}
+.visionGrid .muted{font-size:14px}
+@media(max-width:940px){.visionGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:450px){.visionGrid .btn{font-size:13px;padding:0 9px}.visionGrid .actions{gap:7px}}

@@ -33,7 +33,7 @@ function lotForm(edit=''){
  const photo=await imageFile(v.photo)||(!v.clear&&l.photo)||''
  if(!dlg.open||$('form')!==f)return
  let item={id,name:v.name.trim(),weight:grams(v.weight),price:+v.price,origin:v.origin.trim(),date:v.date,sample,photo,note:v.note.trim(),ts:l.ts||stamp()}
- save(d=>{let before=lotBy(d,id)
+ await save(d=>{let before=lotBy(d,id)
  if(before)Object.assign(before,item);else d.lots.unshift(item)
  record(d,edit?'Partiya yangilandi':'Partiya kiritildi',id+' · '+item.name+' · '+ (edit?kg(l.weight)+' → ':'')+kg(item.weight)+' · '+money(item.price)+'/kg · '+sample.length+' ta namuna')},'Partiya saqlandi')&&go('stock')
  },edit?`lotDetail('${edit}')`:undefined,true)
@@ -44,6 +44,7 @@ function lotDetail(id){
  ${lines([['Qabul qilingan',kg(l.weight)],['Sotuvga mavjud',kg(available(db,l))],['Tekshiruvdagi qaytim',kg(returned)],['1 kg narxi',money(l.price)],['Namuna sanasi',date(l.date,true)],['Namuna',l.sample.length+' dona']])}
  ${l.sample.length?`<p class="muted">Diametrlar (mm) · ${l.sample.join(', ')}</p>`:''}${l.note?'<p>'+esc(l.note)+'</p>':''}
  <div class="actions foot">${button('Tahrirlash',`lotForm('${id}')`,'edit','outline')}${available(db,l)?button('Yangi buyurtma',`orderForm('${id}')`,'plus','primary'):''}</div>
+ ${l.scans?.length?'<h3>BirIz Vision</h3>'+l.scans.map((s,i)=>`<button class="wideitem" onclick="showScan('${id}',${i})"><span>${time(s.ts)}</span>${s.points.length} dona${icon('next',16)}</button>`).join(''):''}
  <h3>Partiya buyurtmalari</h3>${quickOrders(arr)}`)
 }
 function quality(l,mm,g){
@@ -63,11 +64,11 @@ function orderForm(pre='',edit=''){
  <label>Ombor partiyasi<select name="lot" required>${options(lots.map(a=>[a.id,a.id+' · '+a.name+' · '+kg(available(db,a))]),l.id)}</select></label>`+
  input('Miqdor (kg)','qty',o.qty?o.qty/1000:'',weightAttrs)+input('Eng kichik diametr (mm)','mm',o.mm,'type="number" required min="1" max="500"')+
  input('Narx (so‘m / kg)','price',o.price||l.price,priceAttrs)+
- '<div class="span" id="calc"></div>',edit?'O‘zgarishni saqlash':'Taklif yaratish',v=>{
+ '<div class="span" id="calc"></div>',edit?'O‘zgarishni saqlash':'Taklif yaratish',async v=>{
  let id=edit||'BZ-'+Math.max(1001,...db.orders.map(o=>(Number(o.id.split('-')[1])||0)+1))
  requireOk(v.buyer.trim(),'Xaridorni kiriting.');requireOk(grams(v.qty)<=available(db,getLot(v.lot)),'Miqdor qoldiqdan oshgan.')
  let item={id,buyer:v.buyer.trim(),lot:v.lot,qty:grams(v.qty),mm:+v.mm,price:+v.price,note:v.note.trim(),ts:o.ts||stamp(),events:[],sent:0,cancel:false}
- if(save(d=>{
+ if(await save(d=>{
  if(edit)d.orders[d.orders.findIndex(o=>o.id===edit)]=item;else d.orders.unshift(item)
  record(d,edit?'Taklif yangilandi':'Taklif tayyorlandi',id+' · '+item.buyer+' · '+(edit?o.lot+' '+kg(o.qty)+' '+money(stats(o).invoice)+' → ':'')+v.lot+' · '+kg(item.qty)+' · '+money(stats(item).invoice))},'Taklif saqlandi')){go('orders');detail(id)}
  },edit?`detail('${edit}')`:undefined,true)
@@ -104,7 +105,7 @@ function detail(id){
  ${o.sent?`<div class="actions foot">${a.returned<o.qty?button('Qaytim',`eventForm('${id}','back')`,'history','outline'):''}${a.due!==0?button(a.due>0?'To‘lov kiritish':'Pul qaytarish',`eventForm('${id}','${a.due>0?'pay':'refund'}')`,'wallet','primary'):pill('Hisob yopilgan','green')}</div>`:''}
  <div class="actions tools">${actions}</div>
  ${o.sent?`${o.events.length?button('Oxirgi amalni tuzatish',`undoForm('${id}')`,'history','outline'):''}<h3>Amallar tarixi</h3>${historyList(db.log.filter(e=>e.info.startsWith(id+' · ')))}`:''}`,true)
- if(draft)$('shipping').onsubmit=e=>{e.preventDefault();if(save(d=>{let t=d.orders.find(y=>y.id===id);t.sent=stamp();t.snapshot={name:l.name,date:l.date,sample:l.sample,photo:l.photo};record(d,'Saralash tasdiqlandi va jo‘natildi',id+' · '+l.id+' · '+kg(o.qty)+' · '+money(a.invoice))},'Jo‘natish qayd etildi'))detail(id)}
+ if(draft)$('shipping').onsubmit=async e=>{e.preventDefault();if(await save(d=>{let t=d.orders.find(y=>y.id===id);t.sent=stamp();t.snapshot={name:l.name,date:l.date,sample:l.sample,photo:l.photo};record(d,'Saralash tasdiqlandi va jo‘natildi',id+' · '+l.id+' · '+kg(o.qty)+' · '+money(a.invoice))},'Jo‘natish qayd etildi'))detail(id)}
 }
 function cancelDraft(id){popup('Taklif bekor qilinsinmi?',`<p>#${id} tarixda saqlanadi. Ombor qoldig‘i o‘zgarmaydi.</p><div class="actions foot">${button('Ortga',`detail('${id}')`,'','outline')}${button('Bekor qilish',`cancelNow('${id}')`,'','primary')}</div>`)}
 function cancelNow(id){save(d=>{d.orders.find(o=>o.id===id).cancel=true;record(d,'Taklif bekor qilindi',id+' · Bekor qilindi')},'Taklif bekor qilindi')}
@@ -115,10 +116,10 @@ function eventForm(id,kind){
  `<label class="span">${back?'Qaytarish sababi':'Izoh (ixtiyoriy)'}<textarea name="note" maxlength="800" ${back?'required':''}></textarea></label>
  ${back?'<p class="span muted">Qaytim sotuv qoldig‘iga qo‘shilmaydi. Sifatini tekshirgach, alohida partiya sifatida kiriting.</p>':''}
  <div id="eventResult" class="span"></div><label class="agree span"><input type="checkbox" required>${back?'Mahsulot qaytgani va sababi tasdiqlandi.':kind==='pay'?'Pul olindi.':'Xaridorga pul qaytarildi.'}</label>`,
- 'Tasdiqlash',v=>{
+ 'Tasdiqlash',async v=>{
  let value=back?grams(v.value):+v.value
  requireOk(!back||v.note.trim(),'Qaytim sababini kiriting.')
- if(save(d=>{let t=d.orders.find(t=>t.id===id);t.events.push({kind,value,note:v.note.trim(),ts:stamp()});record(d,kinds[kind],id+' · '+(back?kg(value):money(value))+(v.note.trim()?' · '+v.note.trim():''))},'Saqlandi'))detail(id)
+ if(await save(d=>{let t=d.orders.find(t=>t.id===id);t.events.push({kind,value,note:v.note.trim(),ts:stamp()});record(d,kinds[kind],id+' · '+(back?kg(value):money(value))+(v.note.trim()?' · '+v.note.trim():''))},'Saqlandi'))detail(id)
  },`detail('${id}')`)
  $('form').oninput=e=>{let value=+$('form').elements.namedItem('value').value;if(!value||value>max){$('eventResult').innerHTML='';return}
  let after=stats({...o,events:o.events.concat({kind,value:back?grams(value):value})})
@@ -132,9 +133,9 @@ function undoForm(id){
  form('Oxirgi amalni tuzatish',`<p class="span warn">#${id} · ${label}<br>Bu yozuv hisobdan chiqariladi va tarixda qoladi. To‘g‘ri qiymatni keyin alohida kiriting.</p>
  <div class="span">${lines([['Yakuniy hisob',money(after.invoice)],[after.due<0?'Qaytariladigan pul':'Qoladigan qarz',money(Math.abs(after.due))]])}</div>
  <label class="span">Tuzatish sababi<textarea name="note" required maxlength="400"></textarea></label>`,
- 'Hisobdan chiqarish',v=>{
+ 'Hisobdan chiqarish',async v=>{
  requireOk(v.note.trim(),'Tuzatish sababini kiriting.')
- if(save(d=>{d.orders.find(t=>t.id===id).events.pop();record(d,'Amal hisobdan chiqarildi',id+' · '+label+' · '+v.note.trim())},'Hisob yangilandi'))detail(id)
+ if(await save(d=>{d.orders.find(t=>t.id===id).events.pop();record(d,'Amal hisobdan chiqarildi',id+' · '+label+' · '+v.note.trim())},'Hisob yangilandi'))detail(id)
  },`detail('${id}')`)
 }
 function docRows(o){
@@ -173,36 +174,34 @@ function settings(){
  <h3>Ma’lumotlar</h3><p class="muted">Hozir ${mode==='demo'?'demo rejimi':'shaxsiy ombor'} ochiq. Ma’lumot faqat shu brauzerda turadi. Brauzer ma’lumotlarini tozalashdan yoki qurilmani almashtirishdan oldin zaxira oling.</p>
  <div class="tools actions">${button('Rejimni tanlash','workspace()','switch','outline')}${button('Zaxira yuklash','backup()','download','outline')}</div>
  <label>Zaxiradan tiklash<input type="file" accept=".json" onchange="restore(this.files[0])"></label>
- <p class="muted">Faqat o‘zingiz saqlagan BirIz JSON faylini tanlang.</p>${mode==='demo'?button('Demoni qayta boshlash','resetDemo()','','subtle'):''}<p class="muted">BirIz AI · MVP 1.0</p>`)
- $('company').onsubmit=e=>{e.preventDefault();let n=e.target.elements.company.value.trim();save(d=>{d.company=n;record(d,'Korxona nomi yangilandi',n)},'Nom saqlandi')}
+ <p class="muted">Faqat o‘zingiz saqlagan BirIz JSON faylini tanlang.</p>${mode==='demo'?button('Demoni qayta boshlash','resetDemo()','','subtle'):''}<p class="muted">BirIz AI · MVP 1.1 · IndexedDB</p>`)
+ $('company').onsubmit=async e=>{e.preventDefault();let n=e.target.elements.company.value.trim();save(d=>{d.company=n;record(d,'Korxona nomi yangilandi',n)},'Nom saqlandi')}
 }
-function backup(){download('BirIz-'+mode+'-'+day()+'.json',bad?revision:JSON.stringify(db))}
+function backup(){download('BirIz-'+mode+'-'+day()+'.json',bad?corruptCopy:JSON.stringify(db))}
 async function restore(file){
  if(!file)return
- try{requireOk(file.size<8e6);let d=JSON.parse(await file.text());check(d)
+ try{requireOk(file.size<200e6);let d=JSON.parse(await file.text());check(d)
  popup('Zaxiradan tiklash',`<p>${esc(d.company)} · ${d.lots.length} ta partiya va ${d.orders.length} ta buyurtma.</p><p class="warn">Joriy ${mode==='demo'?'demo':'shaxsiy'} ombor ma’lumotlari almashtiriladi. Avval zaxira oling.</p><div class="actions">${button('Zaxira yuklash','backup()','download','outline')}<button class="btn primary" id="restore">Almashtirish</button></div>`)
- $('restore').onclick=()=>{if(save(t=>{Object.assign(t,{company:d.company,lots:d.lots,orders:d.orders,log:d.log});record(t,'Zaxira tiklandi',day())},'Zaxira tiklandi'))go('home')}
+ $('restore').onclick=async()=>{if(await save(t=>{Object.assign(t,{company:d.company,lots:d.lots,orders:d.orders,log:d.log});record(t,'Zaxira tiklandi',day())},'Zaxira tiklandi'))go('home')}
  }catch{fail('Fayl mos kelmadi. BirIz zaxirasini tanlang.')}
 }
 function resetDemo(){
  popup('Demo qayta boshlansinmi?',`<p>Demodagi o‘zgarishlar o‘chadi. Shaxsiy ombor o‘zgarmaydi.</p><div class="actions foot">${button('Ortga','settings()','','outline')}<button class="btn primary" id="reset">Qayta boshlash</button></div>`)
- $('reset').onclick=()=>{if(save(d=>Object.assign(d,seed()),'Demo yangilandi'))go('home')}
+ $('reset').onclick=async()=>{if(await save(d=>Object.assign(d,seed()),'Demo yangilandi'))go('home')}
 }
 function workspace(){
  popup('Ish rejimi',`<p>Demo va shaxsiy ombor alohida saqlanadi. Rejimni almashtirganda yozuvlar saqlanib qoladi.</p>${['demo','real'].map((m,i)=>`<button class="wideitem" onclick="switchMode('${m}')">${icon(i?'store':'grid')}<span>${i?'Mening omborim':'Demo rejimi'}<small>${i?'O‘z partiya va buyurtmalaringiz':'Sinov uchun namunaviy ma’lumotlar'}</small></span>${icon(mode===m?'check':'next')}</button>`).join('')}`)
 }
-function switchMode(target){if(volatile)return fail('Rejimni almashtirish uchun brauzer xotirasiga ruxsat kerak.');loadDB(target);go('home')}
+async function switchMode(target){if(writing)return;if(volatile)return fail('Rejimni almashtirish uchun brauzer xotirasiga ruxsat kerak.');clearVision();if(await loadDB(target))go('home')}
 function help(){
  menu(false)
  popup('BirIz AI qo‘llanmasi',`<h3>A17 misolini sinash</h3><ol><li>Demo rejimida #BZ-1018 taklifini oching. 20 ta olmadan 17 tasi 70 mm talabiga mos.</li><li>500 kg saralanganini belgilab, jo‘natishni tasdiqlang. Bu faqat ichki qayd, mijozga xabar yuborilmaydi.</li><li>10 kg qaytim va sababini kiriting. Hisob 3 920 000 so‘m bo‘ladi.</li><li>3 000 000 so‘m to‘lov kiriting. Qarz 920 000 so‘m qoladi.</li></ol>
  <h3>O‘z ma’lumotlaringiz bilan ishlash</h3><p>Yuqori paneldan “Mening omborim”ni tanlang. Avval partiya kiriting. So‘ng buyurtma yaratib narx va miqdorni tekshiring. Taklif mahsulotni band qilmaydi. Jo‘natish, to‘lov va qaytimni faqat haqiqatda bo‘lganda tasdiqlang.</p>
- <p>Namuna qo‘lda o‘lchanadi. Matndan ajratish oddiy qoidalarga asoslangan. Avtomatik surat tahlili yo‘q. Natijalarni tekshiring.</p>
+ <p>Namuna qo‘lda o‘lchanadi. Matndan ajratish oddiy qoidalarga asoslangan. BirIz Vision rangli yumaloq shakllarni sanaydi. Nav va sifatni aniqlamaydi. Natijalarni tekshiring.</p>
  <p>Hisobni PDF qilish uchun “Chop etish / PDF” orqali brauzerda PDF sifatida saqlashni tanlang. Zaxira nusxasi sozlamalarda.</p>
  ${mode==='demo'&&getOrder('BZ-1018')?button('A17 misolini ochish',"detail('BZ-1018')",'list','primary'):button('Rejimni tanlash','workspace()','switch','primary')}`)
 }
 window.addEventListener('resize',paintPlot)
 window.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);if(e.key==='/'&&!dlg.open&&!e.target.matches('input, textarea, select')){e.preventDefault();searchBox()}})
-window.addEventListener('storage',e=>{if(e.key===key()&&!dlg.open){loadDB(mode);render()}})
 dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}})
-let initial='demo';try{if(localStorage.getItem('biriz-mode')==='real')initial='real'}catch{}
-loadDB(initial);render()
+boot()
