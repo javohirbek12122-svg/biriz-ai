@@ -10,6 +10,6 @@ for weight in ['400Regular', '700Bold']:
     style = style.replace(weight+'.woff','data:font/woff;base64,'+data)
 license = Path('src/OFL.txt').read_text(encoding='utf-8').replace('--','–')
 html = html.replace('<link rel="stylesheet" href="src/style.css">', '<!--'+license+'--><style>'+style+'</style>')
-html = re.sub(r'<script src="(src/[a-z]+\.js)"></script>',lambda m: '<script>'+Path(m[1]).read_text(encoding='utf-8')+'</script>', html)
+html = re.sub(r'<script src="(src/[a-z]+\.js)(?:\?v=[0-9.]+)?"></script>',lambda m: '<script>'+Path(m[1]).read_text(encoding='utf-8')+'</script>', html)
 Path('dist').mkdir(exist_ok=True)
 Path('dist/index.html').write_text(html,encoding='utf-8')

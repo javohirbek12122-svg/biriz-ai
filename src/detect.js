@@ -12,7 +12,7 @@ function countApples(image,category='all',minimum=4){
   const red=r>g*1.35&&r>b*1.2
   const green=g>r*1.01&&g>b*1.16
   const yellow=r>=g*.99&&r<=g*1.35&&g>b*1.2
-  mask[i]=+(category==='red'?red:category==='green'?green:category==='yellow'?yellow:red||green||yellow)
+  mask[i]=+(red||green||yellow)
  }
  // Majority filter suppresses small specular holes and isolated noise.
  const off=[-w-1,-w,-w+1,-1,0,1,w-1,w,w+1]
@@ -51,5 +51,22 @@ function countApples(image,category='all',minimum=4){
   if(!points.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<Math.max(.84*(q.r+p.r),1.25*q.r)))points.push(p)
   if(points.length>=200)break
  }
- return points.sort((a,b)=>a.y-b.y||a.x-b.x)
+ // Classify whole fruit only after locating it. Colour-selecting isolated
+ // pixels first would turn the dark rim of a yellow apple into red fragments.
+ return points.filter(({x,y,r})=>{
+  if(category==='all')return true
+  let red=0,green=0,yellow=0
+  const radius=Math.floor(.72*r)
+  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+   if(dx*dx+dy*dy>radius*radius)continue
+   const p=(y+dy)*w+x+dx
+   if(!mask[p])continue
+   const i=p*4,R=data[i],G=data[i+1],B=data[i+2]
+   if(G>R*1.01)green++
+   else if(R-G>0.54*(R-B))red++
+   else yellow++
+  }
+  const choice=red>yellow&&red>green?'red':green>yellow?'green':'yellow'
+  return category===choice
+ }).sort((a,b)=>a.y-b.y||a.x-b.x)
 }
