@@ -86,5 +86,5 @@ async function boot(){
  let initial='demo'
  try{if(localStorage.getItem('biriz-active-v1')==='real')initial='real'}catch{}
  await loadDB(initial)
- if(location.hash)route()
+ route()
 }

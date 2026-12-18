@@ -59,6 +59,8 @@ function openTool(k){
 function route(){
  if(!db)return
  const hash=location.hash.slice(1)
+ const wantMarket=!hash||hash==='sayr'
+ if(!wantMarket)market.leave()
  if(hash==='sanash')return go('vision','',false,true)
  if(hash.startsWith('ish/')&&Object.hasOwn(pages,hash.slice(4)))return go(hash.slice(4),'',false)
  if(page==='vision')clearVision()
@@ -66,6 +68,7 @@ function route(){
  document.body.classList.remove('focus-mode')
  document.body.classList.add('front')
  page='home'
+ if(wantMarket)return market.start()
  if(['bosh','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
  else window.scrollTo(0,0)
 }

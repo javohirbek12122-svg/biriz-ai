@@ -1,13 +1,41 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a2819"><title>BirIz AI — Meva savdosi bir ekotizimda</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9ecdd"><title>BirIz AI — Meva savdosi bir ekotizimda</title>
 <meta name="description" content="BirIz AI orqali olmani sanang, partiyani xaridor talabiga solishtiring, narx taklifi tuzing va to‘lovlarni kuzating.">
-<link rel="stylesheet" href="src/style.css?v=2.0.0">
-<link rel="stylesheet" href="src/site.css?v=2.0.0">
+<link rel="stylesheet" href="src/style.css?v=3.0.0">
+<link rel="stylesheet" href="src/site.css?v=3.0.0">
+<link rel="stylesheet" href="src/market.css?v=3.0.0">
 </head>
-<body class="front">
+<body class="front exploring">
+<div id="market" role="main" aria-label="BirIz AI meva markazi">
+ <canvas id="marketScene" aria-label="Meva markazi. W va S yurish, A va D atrofga qarash."></canvas>
+ <div class="market-shade"></div>
+ <div id="spots"></div>
+ <button class="market-logo" id="marketLogo" aria-label="BirIz AI · 3D ko‘rinish"></button>
+ <div class="tour-tabs" role="group" aria-label="Ko‘rinish">
+  <button data-view="1">3D ko‘rinish</button><button data-view="2">Sayr</button><button data-view="0">Reja</button>
+ </div>
+ <div class="market-actions">
+  <a href="#bosh" id="siteLink">Ekotizim</a>
+  <button id="openBasket" aria-expanded="false" aria-controls="basket"><span id="basketIcon"></span>Savatim <span id="boxCount">0</span></button>
+ </div>
+ <div id="marketTitle" aria-live="polite"></div>
+ <div id="marketSwitches" aria-label="Sahna sozlamalari" role="group"></div>
+ <button id="miniPlan" aria-label="Markaz rejasini ochish">
+  <img id="planPhoto" alt="">
+  <svg viewBox="0 0 300 200" aria-hidden="true">
+   <g id="compass"><path fill="#fff8de" fill-opacity=".86" d="M0 0 L-26 -46 A53 53 0 0 1 26 -46Z"/><circle r="8.5" fill="#153d2a" stroke="#fff5df" stroke-width="3.5"/></g>
+  </svg>
+ </button>
+ <div id="marketVarieties" role="group" aria-label="Olma navlari" hidden></div>
+ <div id="tourHint"></div>
+ <div id="marketStops" role="group" aria-label="Xonalar"></div>
+ <div id="spotCard" hidden></div>
+ <div id="basket" hidden></div>
+ <div id="marketLoader" role="status"><span>BirIz AI</span></div>
+</div>
 <div id="landing">
  <div class="orchard" id="bosh">
   <div class="orchard-photo">
@@ -26,6 +54,7 @@
      </div>
      <a href="#jarayon">Qanday ishlaydi</a><a href="#sohalar">Kimlar uchun</a><a href="#savollar">Savollar</a>
     </div>
+    <a href="#sayr" class="market-return">3D sayr</a>
     <button class="app-link" onclick="go('home')"><span data-icon="grid"></span>Ish maydoni</button>
     <button id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="siteNav" onclick="mobileNav()"><span data-icon="menu"></span></button>
    </div>
@@ -89,15 +118,17 @@
 <dialog id="popup" aria-labelledby="popTitle"></dialog>
 <div id="toast" role="status"></div>
 <div id="print"></div>
-<script src="src/model.js?v=2.0.0"></script>
-<script src="src/art.js?v=2.0.0"></script>
-<script src="src/ui.js?v=2.0.0"></script>
-<script src="src/storage.js?v=2.0.0"></script>
-<script src="src/detect.js?v=2.0.0"></script>
-<script src="src/vision.js?v=2.0.0"></script>
-<script src="src/engine.js?v=2.0.0"></script>
-<script src="src/site.js?v=2.0.0"></script>
-<script src="src/pilot.js?v=2.0.0"></script>
-<script src="src/modules.js?v=2.0.0"></script>
-<script src="src/forms.js?v=2.0.0"></script>
+<script src="src/model.js?v=3.0.0"></script>
+<script src="src/art.js?v=3.0.0"></script>
+<script src="src/ui.js?v=3.0.0"></script>
+<script src="src/storage.js?v=3.0.0"></script>
+<script src="src/detect.js?v=3.0.0"></script>
+<script src="src/vision.js?v=3.0.0"></script>
+<script src="src/engine.js?v=3.0.0"></script>
+<script src="src/site.js?v=3.0.0"></script>
+<script src="src/pilot.js?v=3.0.0"></script>
+<script src="src/modules.js?v=3.0.0"></script>
+<script src="src/scene.js?v=3.0.0"></script>
+<script src="src/market.js?v=3.0.0"></script>
+<script src="src/forms.js?v=3.0.0"></script>
 </body></html>
