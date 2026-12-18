@@ -56,6 +56,8 @@ function openTool(k){
  actions[k]()
 }
 function route(){
+ if(publicSalesRoute())return publicPage()
+ if(!db&&document.body.classList.contains('buyer'))return location.reload()
  if(!db)return
  const hash=location.hash.slice(1)
  desk.leave();journey.leave();leaveBuyer()
@@ -74,7 +76,7 @@ function route(){
  desk.show(hash);updateLanding()
  if(hash==='natija')return
  if(hash==='ekotizim')desk.expand(true)
- if(['bosh','pilot','manzillar','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
+ if(['bosh','pilot','jarayonlar','manzillar','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
  else window.scrollTo(0,0)
 }
 function toSite(id='bosh'){

@@ -1,7 +1,7 @@
 'use strict'
 // Export an explicit allow-list only. The fragment is a snapshot with no
 // credentials and no authority to reserve, ship, change or bill any stock.
-const buyerBase='https://javohirbek12122-svg.github.io/biriz-ai/?v=6.0.0#taklif/'
+const buyerBase='https://javohirbek12122-svg.github.io/biriz-ai/?v=7.0.0#taklif/'
 function cleanSheet(p){
  const number=(n,hi)=>Number.isSafeInteger(n)&&n>0&&n<=hi
  const name=(s,n)=>typeof s==='string'&&s.length<=n&&!/[\x00-\x1F\u202A-\u202E\u2066-\u2069]/u.test(s)
@@ -44,6 +44,7 @@ function shareOrders(orders){
 }
 function makeSheet(ids=''){
  menu(false)
+ const online=inCloud()&&!ids
  const fixed=!!ids,rows=fixed?ids.split(',').map(id=>{
   const o=getOrder(id)
   if(!o||o.sent||o.cancel)return null
@@ -58,7 +59,7 @@ function makeSheet(ids=''){
   ${input('Sotuvchi nomi (ixtiyoriy)','brand',db.company,'maxlength="80"')}
   <label>Amal muddati<select name="days">${options([[1,'24 soat'],[3,'3 kun'],[7,'7 kun']],1)}</select></label>
   ${fixed?'':input('Minimal diametr (mm)','mm',65,'type="number" min="1" max="500" required','span')}
-  <small class="span">Bu narxlar nusxasi. Ombor o‘zgarsa havola yangilanmaydi. Zaxira band qilinmaydi.</small>`
+  <small class="span">${online?'So‘rovlar shaxsiy omboringizga tushadi. Narx o‘zgarsa, eski narxda so‘rov qabul qilinmaydi.':'Narxlar nusxasi. Javobni xaridor o‘zi yuboradi. Onlayn so‘rovlar uchun serverli saytda shaxsiy ombor oching.'}</small>`
  form(fixed?'Taklifni ulashish':'Katalog yaratish',body,'Havola yaratish',async(v,f)=>{
   const selected=fixed?rows:rows.filter((r,i)=>f.querySelector('[data-pick="'+i+'"]').checked).map(r=>{
    const i=rows.indexOf(r)
@@ -66,6 +67,11 @@ function makeSheet(ids=''){
   })
   requireOk(selected.length>0&&selected.length<=12,'1 dan 12 tagacha nav tanlang.')
   if(!fixed)requireOk(new Set(selected.map(r=>normal(r.fruit))).size===selected.length,'Bir navdan faqat bitta partiya tanlang.')
+  if(online){
+   const data=await salesApi('publish',{brand:v.brand.trim(),days:+v.days,rows:selected.map(({id,g,mm})=>({id,g,mm}))})
+   if(f.isConnected)liveLink(catalogueUrl(data.code))
+   return
+  }
   const url=sheetLink({v:1,rows:selected,brand:v.brand.trim(),fixed,demo:mode==='demo',stamp:stamp(),days:+v.days})
   popup('Havola tayyor',`<p>Havolani xaridorga yuboring. U ro‘yxatdan o‘tmasdan ochishi va javob tayyorlashi mumkin.</p>
    <label>Havola<input readonly id="sheetUrl" value="${esc(url)}"></label>

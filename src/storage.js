@@ -34,7 +34,7 @@ async function transaction(target,change){
   }
  })
 }
-async function loadDB(target){
+async function loadDB(target,initialLoad=false){
  if(writing||loadingStore)return false
  const run=++readSession
  if(hosted&&target==='real'){
@@ -50,6 +50,10 @@ async function loadDB(target){
    try{localStorage.setItem('biriz-active-v1',target)}catch{}
    return true
   }catch(err){
+   if(initialLoad&&err.message==='login'){
+    loadingStore=false
+    return await loadDB('demo')
+   }
    if(!db){db=seed();mode='demo';volatile=true;route()}
    cloudProblem(err)
    return false
@@ -108,10 +112,16 @@ async function save(fn,message){
  }finally{writing=false}
 }
 async function boot(){
+ if(publicSalesRoute())return publicPage()
  let initial=hosted?'real':'demo'
  try{
   const last=localStorage.getItem('biriz-active-v1')
   if(['demo','real'].includes(last))initial=last
  }catch{}
- if(await loadDB(initial))route()
+ const starting=hosted&&new URLSearchParams(location.search).has('start')
+ if(await loadDB(starting?'real':initial,true)){
+  if(starting)history.replaceState(null,'',location.pathname)
+  route()
+  if(starting&&inCloud())launchSeller()
+ }
 }

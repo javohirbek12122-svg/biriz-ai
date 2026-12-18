@@ -44,11 +44,18 @@ async function tryDemo(){
 }
 function updateLanding(){
  $('startBusiness').textContent=mode==='real'&&db.lots.length?'Omborimni ochish':'Ishni boshlash'
- $('startCloud').hidden=!hosted
+ $('startCloud').hidden=hosted
+ $('startBusiness').textContent=!hosted?'Onlayn boshlash':inCloud()&&db.lots.length?'Omborimni ochish':'Savdoni boshlash'
+ $('startBusiness').onclick=()=>{if(hosted)launchSeller();else location.href=salesHome}
+ $('startCloud').textContent=mode==='real'&&db.lots.length?'Mahalliy omborni ochish':'Shu qurilmada ishlash'
+ $('demoSend').hidden=mode!=='demo'
+ $('quickLive').textContent=inCloud()?'So‘rovlarni ochish':'Namunani sinash'
+ $('quickLive').onclick=inCloud()?()=>go('inbox'):previewBuyer
  $('askMode').textContent=mode==='demo'?'Demo ombori':locationName()
  $('launchDemo').textContent=mode==='demo'?'SavdoPilotni sinash':'Demoni ochish'
- $('buildCatalog').textContent=mode==='demo'?'Katalogni sinash':'Katalog yaratish'
- $('storeFaq').textContent=hosted?'Shaxsiy ombor hisobingiz bilan serverda saqlanadi. Boshqa qurilmada shu hisobga kiring va omborni oching. Demo ma’lumotlari brauzerda qoladi.':'Ma’lumotlar shu brauzerda saqlanadi. Qurilma almashayotganda sozlamalardan JSON zaxira oling va yangi qurilmada uni tiklang.'
+ $('buildCatalog').textContent=inCloud()?'Katalog yaratish':hosted?'Hisobga kirish':'Onlayn saytni ochish'
+ $('buildCatalog').onclick=()=>{if(inCloud()){if(!db.lots.length)launchSeller();else makeSheet()}else if(hosted)launchSeller();else location.href=salesHome}
+ $('storeFaq').textContent=hosted?'Shaxsiy ombor, suratlar va so‘rovlar serverda saqlanadi. Havolani olgan odam siz tanlagan narx va miqdorlarni ko‘radi. Boshqa qurilmada shu hisobga kiring va omborni oching. Demo ma’lumotlari brauzerda qoladi.':'Ma’lumotlar shu brauzerda saqlanadi. Qurilma almashayotganda sozlamalardan JSON zaxira oling va yangi qurilmada uni tiklang.'
 }
 function workStart(){
  if(mode==='real'&&!db.lots.length)return `<section class="first-lot"><div><h2>Omboringiz tayyor.</h2>
@@ -63,7 +70,7 @@ function workStart(){
 function homeContent(a){
  const start=workStart()
  if(!db.lots.length&&mode==='real')return start
- return start+cards(a)+`<section class="card"><div class="cap"><h2>So‘nggi buyurtmalar</h2><button class="link" onclick="go('orders')">Barchasi</button></div>${orderTable(db.orders.slice(0,5))}</section>`+charts()
+ return start+inboxHeader()+cards(a)+`<section class="card"><div class="cap"><h2>So‘nggi buyurtmalar</h2><button class="link" onclick="go('orders')">Barchasi</button></div>${orderTable(db.orders.slice(0,5))}</section>`+charts()
 }
 function stepExample(delta=0){
  const n=Math.max(1,Math.min(31,+$('boxDemo').textContent+delta))

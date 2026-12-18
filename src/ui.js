@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),dlg=$('popup'),main=$('main')
-const pages={home:['grid','Bosh sahifa'],stock:['box','Ombor'],vision:['camera','BirIz Vision'],orders:['bag','Buyurtmalar'],billing:['wallet','Hisob-kitob'],report:['chart','Hisobotlar'],history:['history','Faoliyat tarixi']}
+const pages={home:['grid','Bosh sahifa'],inbox:['send','So‘rovlar'],stock:['box','Ombor'],vision:['camera','BirIz Vision'],orders:['bag','Buyurtmalar'],billing:['wallet','Hisob-kitob'],report:['chart','Hisobotlar'],history:['history','Faoliyat tarixi']}
 let page='home',range=7,metric='sales',filter='',query='',db,mode,revision,volatile=false,bad=false
 let timer
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),3500)}
@@ -8,6 +8,7 @@ function fail(s){if(dlg.open&&$('fail')){$('fail').textContent=s;$('fail').scrol
 function menu(on){document.body.classList.toggle('open',on)}
 function go(p,f='',push=true,focus=false){
  if(!db)return ready.then(()=>go(p,f,push,focus))
+ if(p==='inbox'&&page!=='inbox'){inboxTab='new';inboxSearch=''}
  desk.leave();journey.leave();market.leave();leaveBuyer()
  const url=focus?'#sanash':'#ish/'+p
  if(push&&location.hash!==url)history.pushState(null,'',url)
@@ -28,7 +29,7 @@ function options(entries,sel){return entries.map(([v,s])=>`<option value="${esc(
 function render(){
  const a=summary(db)
  $('nav').innerHTML=`<button class="logo" onclick="toSite()">${logo}BirIz <em>AI</em></button>
- <nav><button onclick="toSite('ekotizim')">${icon('home',21)}Ekotizim</button><button onclick="menu(false);desk.askHere()">${icon('spark',21)}SavdoPilot</button>${Object.entries(pages).map(([k,[i,t]],j)=>(j===0?'<h4>Asosiy</h4>':j===5?'<h4>Tahlil</h4>':'')+`<button class="${page===k?'active':''}" onclick="go('${k}')">${icon(i,21)}${t}</button>`).join('')}
+ <nav><button onclick="toSite('ekotizim')">${icon('home',21)}Ekotizim</button><button onclick="menu(false);desk.askHere()">${icon('spark',21)}SavdoPilot</button>${Object.entries(pages).map(([k,[i,t]],j)=>(j===0?'<h4>Asosiy</h4>':j===6?'<h4>Tahlil</h4>':'')+`<button class="${page===k?'active':''}" onclick="go('${k}')">${icon(i,21)}${t}</button>`).join('')}
  <div class="sep"></div><button onclick="settings()">${icon('settings')}Sozlamalar</button><button onclick="help()">${icon('help')}Yordam</button></nav>
  ${fields()}`
  $('top').innerHTML=`<button class="small mobile" aria-label="Menyu" onclick="menu(true)">${icon('menu',24)}</button>
@@ -37,7 +38,9 @@ function render(){
  if(document.body.classList.contains('focus-mode'))$('top').innerHTML=`<button class="logo" onclick="toSite()">${logo}BirIz <em>AI</em></button><button class="link" onclick="toSite('ekotizim')">Ekotizim</button><button class="btn outline" onclick="go('home')">${icon('grid',16)}Ish maydoni</button>`
  const actions=page==='home'&&mode==='real'&&!db.lots.length?'':page==='vision'?'<span class="badge">Qurilmada ishlaydi</span>':page==='home'||page==='orders'?[page==='home'?button('Partiya qo‘shish','lotForm()','box','outline'):'',button('Yangi buyurtma','orderForm()','plus','primary')].join(''):page==='stock'?button('Katalog','makeSheet()','copy','outline')+button('Partiya qo‘shish','lotForm()','plus','primary'):page==='billing'||page==='report'?button('CSV yuklash','csv()','download','outline'):''
  main.innerHTML=`${bad||volatile?'<p class="warn">'+(bad?'Ma’lumotlar shikastlangan. Asl nusxani sozlamalardan yuklab oling.':'Brauzer xotirasi yopiq. Ma’lumotlar faqat sahifa yopilguncha saqlanadi.')+'</p>':''}<div class="heading"><div><h1>${pages[page][1]}</h1><div class="subdate">${icon('cal',16)}${date(stamp(),true)}, ${weekdays[new Date().getDay()].toLowerCase()}</div></div><div class="actions">${actions}</div></div>
- ${warehouseNotice()}${page==='vision'?visionPage():page==='home'?homeContent(a):page==='report'?cards(a)+charts()+report(a):page==='history'?historyPage():page==='billing'?finance(a)+listPage():listPage()}`
+ ${warehouseNotice()}${page==='inbox'?inboxPage():page==='vision'?visionPage():page==='home'?homeContent(a):page==='report'?cards(a)+charts()+report(a):page==='history'?historyPage():page==='billing'?finance(a)+listPage():listPage()}`
+ if(page==='inbox')refreshInbox()
+ if(page==='home')countRequests()
  if(page==='vision')startVision()
  if($('plot'))paintPlot()
  if($('list'))refreshList()

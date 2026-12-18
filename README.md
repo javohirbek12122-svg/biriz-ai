@@ -1,28 +1,39 @@
-# BirIz AI · 6.0
+# BirIz AI · 7.0
 
-[GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
+[Onlayn sayt](https://biriz-savdo.javohir-javo-1585.chatgpt.site) · [GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
 
 BirIz AI meva ulgurji savdosi uchun o‘zbekcha ilova. Sotuvchi partiya kiritadi, xaridor so‘roviga mos taklif tuzadi va jo‘natishdan keyin to‘lovni qayd etadi. SavdoPilot matnni qurilmada lug‘at va qoidalar yordamida ajratadi. Ilova haqiqiy pul o‘tkazmaydi.
 
-## Birinchi savdo
+## Onlayn savdo
 
-1. **Ishni boshlash** orqali shaxsiy omborga o‘ting. Masalan, 500 kg Gala olmasini 8 000 so‘mdan kiriting. Partiya qiymati 4 000 000 so‘m bo‘ladi.
-2. **Katalog yaratish** tugmasini bosing. Navlar, xaridorga ko‘rsatiladigan eng yuqori vazn, diametr, ixtiyoriy savdo nomi va amal muddatini tanlang. Havolani ko‘rib chiqing va ulashing.
-3. Xaridor havolani hisob ochmasdan ko‘radi. 80 kg tanlasa, 640 000 so‘m hisoblanadi. Javobni sotuvchiga o‘zi yuboradi. Havola narxlar nusxasi bo‘lib, zaxira band qilmaydi. U eski yoki tahrirlangan bo‘lishi mumkin. Savdoni tasdiqlashdan oldin qoldiq va narxni qayta tekshiring.
-4. Xaridordan kelgan matnni **SavdoPilot**ga kiriting, taklifni tekshirib saqlang. Jo‘natishni tasdiqlangach, qoldiq 420 kg bo‘ladi. 480 000 so‘m to‘lov qayd etilsa, qarz 160 000 so‘m bo‘ladi.
+1. [Serverli sayt](https://biriz-savdo.javohir-javo-1585.chatgpt.site)da **Savdoni boshlash**ni tanlab, ChatGPT hisobingiz orqali kiring. Birinchi partiyaga 500 kg Gala olmasini 8 000 so‘mdan kiritsangiz, hisob 4 000 000 so‘m bo‘ladi.
+2. **Katalog yaratish** oynasida nav, eng ko‘p miqdor, eng kichik diametr va muddatni tanlang. Havolani xaridorga yuboring. Faqat ulashishga tayyor nom va narxlarni kiriting. Bo‘shagan yoki narxi o‘zgargan partiya bo‘yicha eski narxda so‘rov yuborib bo‘lmaydi.
+3. Xaridor ro‘yxatdan o‘tmaydi. Masalan, 80 kg tanlasa, 640 000 so‘m hisoblanadi. Ismi va aloqa ma’lumotini yozib, rozilik bildiradi va so‘rov yuboradi. Shaxsiy holat havolasini saqlab qo‘yadi.
+4. Sotuvchi **Ish maydoni → So‘rovlar** oynasida vazn, narx, xaridor izohi va namuna mosligini tekshiradi. **Taklif yaratish** orqali qabul qiladi yoki rad etadi. Javobni xaridor o‘z havolasidan tekshiradi. Havola egasi izohingizni ko‘ra oladi. Unga maxfiy ma’lumot yozmang.
+5. Taklif mahsulotni band qilmaydi. **Buyurtmalar** orqali jo‘natishni alohida tasdiqlang. Misolda qoldiq 420 kg bo‘ladi. 480 000 so‘m to‘lov qayd etilsa, qarz 160 000 so‘m bo‘ladi.
 
-Havolaga sotuvchi kiritgan savdo nomi, nav, narx, miqdor, diametr, muddat va taklif turi kiradi. Xaridor ismi, izohlar, suratlar va to‘lovlar kiritilmaydi. Havoladagi ma’lumot shifrlanmagan, uni olgan kishi o‘qiy oladi. Muddat tugashi ma’lumotni o‘chirmaydi.
+Faol katalogni **So‘rovlar → Havolalar** bo‘limida yopish mumkin. Qabul qilingan va rad etilgan so‘rovlar **Ko‘rilgan** sahifasida. Bosh sahifa yangi so‘rovlar sonini ochiq turganda har daqiqada tekshiradi. Yangi ma’lumotni darhol olish uchun **Yangilash**ni tanlang.
+
+So‘rovlar va ularning javoblari 30 kun ko‘rinadi. Eski so‘rovlar sotuvchi ro‘yxatni qayta ochganda tozalanadi. Taklifga aylangan buyurtma yozuvi va xaridor nomi omborda qoladi. Havolalar va so‘rovlar JSON zaxirasiga kirmaydi. Bitta katalogda 12 tagacha nav, 1, 3 yoki 7 kunlik muddat, daqiqasiga 10 ta va jami 100 ta so‘rov chegarasi bor. Sotuvchining 30 kunlik chegarasi 100 ta katalog va 1 000 ta so‘rov.
+
+GitHub Pages, demo rejimi va bir faylli nusxada **So‘rovni sinash** orqali mahalliy mashq qilish mumkin. Demo so‘rovi sahifa qayta ochilganda yangilanadi. Bu nusxalardagi katalog va alohida taklif havolalari narx nusxasi bo‘lib, javob qo‘lda yuboriladi. Nusxadagi raqamlar o‘zgarishi mumkin. Har bir taklifni sotuvchi bilan tekshiring.
+
+## Suhbat tahlili
+
+**SavdoPilot → Suhbat tahlili** tayyor misolni ochadi. Xabarlarni alohida qatorlarda yozing. Rollarni “Xaridor” va “Sotuvchi” deb belgilang. “Qaysi xabardan olindi?” bo‘limida tahlilni tekshiring. Dastur sotuvchi gapini talabga qo‘shmaydi. Bir nav takrorlansa, “qil” bilan almashtiring yoki “qo‘sh” bilan miqdorni oshiring. Mos kelmagan shartlarni qo‘lda tekshiring.
+
+Misolda xaridor 500 kg Gala va 100 kg Golden so‘raydi, Golden miqdorini 200 kg ga o‘zgartiradi. 7 800 so‘m/kg chegarasida Gala bo‘yicha farq 100 000 so‘m. Arzonroq Golden bu farqni yashirmaydi. Nisbiy vaqt xabarda qanday yozilgan bo‘lsa shunday ko‘rsatiladi. Sana va yetkazishni alohida kelishib oling. Suhbatning to‘liq matni omborga avtomatik yozilmaydi.
 
 ## Ma’lumotni saqlash
 
 - GitHub Pages va bir faylli nusxa yozuvlarni shu brauzerning IndexedDB bazasida saqlaydi. **Sozlamalar** orqali JSON zaxira nusxasi olish mumkin.
 - Alohida serverli nusxada **Mening omborim** yozuvlari va saqlangan suratlar hisobga bog‘langan D1 bazasiga yoziladi. Demo brauzerda qoladi. Boshqa qurilmada shu hisobga kiring va **Yangilash** tugmasini bosing. Ikki qurilmada o‘zgarish bo‘lsa, eskirgan nusxani yozish rad etiladi. Oxirgi ma’lumotni ko‘rib, amalingizni qaytadan bajaring.
 - Serverli ombor har safar bir butun yoziladi. Hozirgi chegara 8 MiB, 1 500 partiya, 5 000 buyurtma va 30 000 tarix yozuvi. Ko‘p suratlar joyni tezroq to‘ldiradi. Serverda saqlash internet talab qiladi.
-- Serverli nusxani yangilash uchun DB bog‘lanmasi, ishonchli kirish tekshiruvi va app/chatgpt-auth.ts mavjud bo‘lgan Vinext loyihasida backend/0000_store.sql migratsiyasini qo‘llang. Ushbu ombor ildizidan python3 backend/sync.py /path/to/checkout buyrug‘ini bajaring va o‘sha loyihani yig‘ing. Foydalanuvchi identifikatori faqat ishonchli server vositachisidan olinishi kerak. Mijoz yuborgan identifikatorni autentifikatsiya sifatida ishlatmang.
+- Serverli nusxani yangilash uchun DB bog‘lanmasi, ishonchli kirish tekshiruvi va app/chatgpt-auth.ts mavjud bo‘lgan Vinext loyihasida backend/0000_store.sql va backend/0001_sales.sql migratsiyalarini shu tartibda qo‘llang. Ushbu ombor ildizidan python3 backend/sync.py /path/to/checkout buyrug‘ini bajaring va o‘sha loyihani yig‘ing. Foydalanuvchi identifikatori faqat ishonchli server vositachisidan olinishi kerak. Mijoz yuborgan identifikatorni autentifikatsiya sifatida ishlatmang.
 
 ## Bog‘, vitrina va hikoya
 
-- [Bog‘ xaritasi](https://javohirbek12122-svg.github.io/biriz-ai/#bog) qoldiqli partiyalarni uchtadan ko‘rsatadi. Tasvir shartli, joylashuv GPS orqali o‘lchanmaydi. **Qoldiq**, **Saralash** va **Suv sarfi** orasidan qatlam tanlang. Belgini bosib saralashni boshlang va tugagach qayd eting. Holat va ishlar tarixi brauzerda saqlanadi. Bu qayd namuna, qoldiq yoki jo‘natish tasdig‘ini o‘zgartirmaydi.
+- [Bog‘ xaritasi](https://javohirbek12122-svg.github.io/biriz-ai/#bog) qoldiqli partiyalarni uchtadan ko‘rsatadi. Tasvir shartli, joylashuv GPS orqali o‘lchanmaydi. **Qoldiq**, **Saralash** va **Suv sarfi** orasidan qatlam tanlang. Belgini bosib saralashni boshlang va tugagach qayd eting. Holat va ishlar tarixi tanlangan omborda saqlanadi. Bu qayd namuna, qoldiq yoki jo‘natish tasdig‘ini o‘zgartirmaydi.
 - [Meva vitrinasi](https://javohirbek12122-svg.github.io/biriz-ai/#vitrina) va 3D sayrdagi rasta bir sahifa ichida umumiy savatdan foydalanadi. **To‘rt nav** tugmasi Gala, Golden, Granny Smith va Fuji navlaridan bittadan 20 kg quti qo‘shadi. Yangi demo omborida jami 80 kg va 680 000 so‘m. Narx keyingi quti yoki to‘plam uchun joriy partiyalardan hisoblanadi. Quti yetmasa to‘plam qo‘shilmaydi. Savat sahifa yangilanganda bo‘shaydi.
 - [Bog‘dan xaridorgacha](https://javohirbek12122-svg.github.io/biriz-ai/#hikoya) A17 partiyasining namunaviy savdosini besh bosqichda tushuntiradi. Ekranni suring yoki yo‘nalish tugmalarini bosing. Hikoya ombordagi yozuvlarni o‘zgartirmaydi. Animatsiya brauzerda chiziladi va qurilmaning harakatni kamaytirish sozlamasiga moslashadi.
 
@@ -103,6 +114,7 @@ node market.test.cjs
 node brief.test.cjs
 node journey.test.cjs
 node seller.test.cjs
+node conversation.test.cjs
 node backend/test.mjs
 ```
 

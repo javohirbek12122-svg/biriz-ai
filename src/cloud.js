@@ -26,7 +26,7 @@ async function storeApi(payload){
 function cloudProblem(err){
  const login=err.message==='login'
  popup(login?'Hisobga kiring':'Ombor ochilmadi',`<p>${login?'Shaxsiy omboringizga kirish uchun ChatGPT hisobingizdan foydalaning.':esc(err.message)}</p>
- <div class="actions foot">${button('Demoni ochish',"switchMode('demo')",'play','outline')}${login?'<a class="btn primary" href="/signin-with-chatgpt?return_to=%2Fsavdo.html" target="_top">Hisobga kirish</a>':button('Qayta urinish',"switchMode('real')",'history','primary')}</div>`)
+ <div class="actions foot">${button('Demoni ochish',"switchMode('demo')",'play','outline')}${login?'<a class="btn primary" href="/signin-with-chatgpt?return_to=%2Fsavdo.html%3Fstart%3D1" target="_top">Hisobga kirish</a>':button('Qayta urinish',"switchMode('real')",'history','primary')}</div>`)
 }
 function warehouseNotice(){
  if(!inCloud())return ''

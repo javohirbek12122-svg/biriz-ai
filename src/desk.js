@@ -2,9 +2,9 @@
 // Parsing runs locally. Confirmed edits use account storage in the hosted workspace.
 const desk=(()=>{
  const landing=$('landing'),host=$('deskResults')
- const samples=['1 tonna Gala va 200 kg Golden, kamida 70 mm','Omborda qancha olma bor?','Kim qarzdor?']
+ const samples=['1 tonna Gala va 200 kg Golden, kamida 70 mm','Omborda qancha olma bor?','Kim qarzdor?','Xaridor: 500 kg Gala va 100 kg Golden kerak, 70 mm.\nSotuvchi: Qachon olib ketasiz?\nXaridor: Goldenni 200 kg qil.\nXaridor: Eng ko‘pi 7 800 so‘m/kg.\nXaridor: Ertaga soat 10:00.']
  let sessionMode,state,previous,voice,stopTimer,expanded=false
- const act=(label,key='arrow',type='')=>`<button type="button" class="desk-btn ${type}">${label} ${icon(key,19)}</button>`
+ const act=(label,key='spark',type='')=>`<button type="button" class="desk-btn ${type}">${label} ${icon(key,19)}</button>`
  function composer(id,follow=false){
   return `<form id="${id}" class="composer">
     <textarea maxlength="1200" rows="${follow?1:2}" name="note" aria-label="${follow?'Keyingi so‘rov':'Xaridor xabari'}" placeholder="${follow?'Masalan, Goldenni 350 kg qil':'Masalan, 500 kg Gala va 200 kg Golden kerak…'}"></textarea>
@@ -12,7 +12,7 @@ const desk=(()=>{
      <button type="button" class="file-button" title="TXT, SRT yoki VTT faylini ochish" aria-label="Suhbat matnini ochish">${icon('clip',21)}</button>
      <button type="button" class="photo-button" title="BirIz Vision orqali suratdan sanash" aria-label="Suratdan sanash">${icon('camera',21)}</button>
      <button type="button" class="mic-button" aria-label="Ovozli so‘rov" aria-pressed="false">${icon('mic',20)}<span>Ovoz</span></button>
-     <button type="submit" class="desk-btn">${follow?'Yuborish':'Tahlil qilish'} ${icon(follow?'send':'arrow',19)}</button>
+     <button type="submit" class="desk-btn">${follow?'Yuborish':'Tahlil qilish'} ${icon(follow?'send':'spark',19)}</button>
     </div>
     <div class="desk-note" role="status"></div>
    </form>`
@@ -162,16 +162,25 @@ const desk=(()=>{
   stopVoice()
   if(!db)return ready.then(()=>run(raw,form,follow))
   if(mode==='real'&&!db.lots.length)return launchSeller()
-  const parsed=tradeRead(raw,db.lots)
+  const transcript=dialogue(raw,db.lots)
+  if(transcript?.error)return note(form,transcript.error)
+  const parsed=transcript||tradeRead(raw,db.lots)
   const context=follow&&state?.kind==='quote'?state:null
   if(parsed.error)return note(form,parsed.error)
   if(parsed.intent==='help')return note(form,'Salom! Men SavdoPilotman. “Gala necha pul?”, “2 quti Fuji” yoki “Omborda nima bor?” deb so‘rashingiz mumkin.')
   if(parsed.intent==='diameter'&&!context)return note(form,'Nav va vazn ham kerak. Masalan, “Gala 100 kg, 70 mm”.')
   let next
-  if(['crate','truck','price'].includes(parsed.intent)){
+  if(transcript)next=transcript
+  else if(['crate','truck','price'].includes(parsed.intent)){
    next={kind:parsed.intent,raw,names:parsed.names||[]}
   }else if(['manual','quote','diameter'].includes(parsed.intent)){
-   try{next=reviseTrade(parsed,raw,context)}
+   try{
+    next=reviseTrade(parsed,raw,context)
+    if(context?.analysis&&(parsed.intent==='diameter'||/qil|ozgartir|almashtir|qosh|добавь|сделай|измени|қўш|қил/u.test(normal(raw)))){
+     const a=context.analysis
+     next.analysis={...a,evidence:[...a.evidence,{source:raw,label:'Keyingi tuzatish'}].slice(-50)}
+    }
+   }
    catch(e){return note(form,e.message)}
   }else if(['calc','tender'].includes(parsed.intent)){
    return pilot(tradeTranscript(raw),true,parsed.intent)
@@ -186,10 +195,10 @@ const desk=(()=>{
   host.innerHTML=`<div class="desk-crumb">
    <button id="newAsk">${icon('back',18)} Yangi so‘rov</button>
    ${previous?'<button id="rewind">'+icon('history',17)+' Oldingi natija</button>':''}</div>
-   <div class="request-heading"><div class="user-line">${esc(state.raw)}</div>
+   <div class="request-heading">${state.analysis?'':`<div class="user-line">${esc(state.raw)}</div>`}
    <div class="pilot-label">${icon('spark',17)} SavdoPilot</div>
    <h1 id="answerTitle" tabindex="-1">${quote?'Narx taklifi':state.kind==='truck'?'Xaridorlar qarzi':state.kind==='price'?'Ombordagi narxlar':'Ombor qoldig‘i'}</h1></div>
-   <div id="answerBody"></div><div class="next-request">${composer('followAsk',true)}</div>`
+   ${state.analysis?tracePanel(state.analysis):''}<div id="answerBody"></div><div class="next-request">${composer('followAsk',true)}</div>`
   $('newAsk').onclick=()=>{$('deskAsk').reset();note($('deskAsk'),'');askHere()}
   if($('rewind'))$('rewind').onclick=()=>{stopVoice();[state,previous]=[previous,state];draw()}
   if(quote)drawQuote()
@@ -273,13 +282,15 @@ const desk=(()=>{
      return
     }
     result.innerHTML=`<span class="report-title">${kg(plan.weight)} · ${plan.rows.length} xil nav</span><div class="report-total">${money(plan.total)}</div>`
+    const risk=negotiation(plan,state.analysis)
+    if(risk)result.insertAdjacentHTML('beforeend',risk.over.length?`<p class="price-alert">${esc(risk.over.join(', '))} bo‘yicha narx chegaradan jami ${money(risk.difference)} yuqori. Xaridor bilan kelishing.</p>`:'<p>Narxlar xaridor aytgan chegaraga mos.</p>')
     $('replyActions').hidden=false
     if(state.assumed)result.insertAdjacentHTML('beforeend','<small>Diametr ko‘rsatilmagan. Hisobda 65 mm olindi.</small>')
-    $('clientText').textContent=tradeReply(plan,state.ru).replace(/(\d) (?=\d{3}(?:\D|$)|so‘m|сум|kg|кг|mm|мм)/gu,'$1\u00a0')
+    $('clientText').textContent=informedReply(plan,state).replace(/(\d) (?=\d{3}(?:\D|$)|so‘m|сум|kg|кг|mm|мм)/gu,'$1\u00a0')
     const [copy,saveButton]=box.querySelectorAll('.offer-buttons button')
     copy.onclick=async()=>{
-     try{await navigator.clipboard.writeText(tradeReply(plan,state.ru));toast('Javob nusxalandi.')}
-     catch{popup('Javobni nusxalang','<textarea id="copyDraft" rows="10" readonly>'+esc(tradeReply(plan,state.ru))+'</textarea>');$('copyDraft').select()}
+     try{await navigator.clipboard.writeText(informedReply(plan,state));toast('Javob nusxalandi.')}
+     catch{popup('Javobni nusxalang','<textarea id="copyDraft" rows="10" readonly>'+esc(informedReply(plan,state))+'</textarea>');$('copyDraft').select()}
     }
     saveButton.onclick=()=>confirmQuote(plan)
    }catch(error){result.innerHTML='<h2>Talabni tekshiring</h2><p>'+esc(error.message)+'</p>'}
@@ -301,11 +312,19 @@ const desk=(()=>{
   stopVoice()
   const modeName=mode==='demo'?'Demo ombori':'Mening omborim'
   form('Taklifni saqlash',`<div class="span"><b>${modeName} · ${money(plan.total)}</b><p>${plan.rows.map(r=>esc(r.params.name)+' · '+kg(r.params.qty)).join('<br>')}</p>${volatile?'<p class="warn">Vaqtinchalik xotira. Sahifa yopilsa, taklif yo‘qoladi.</p>':''}</div>
+   ${negotiation(plan,state.analysis)?.over.length?'<label class="span permission"><input type="checkbox" required> Narx chegaradan yuqori ekanini tekshirdim.</label>':''}
    ${input('Xaridor yoki do‘kon','buyer','','required maxlength="100" autocomplete="off"','span')}
    <p class="span muted">Har bir partiya uchun alohida taklif yaratiladi. Mahsulot jo‘natilmaydi va xaridorga xabar ketmaydi.</p>`,
    'Taklifni saqlash',async v=>{
     let orders
-    if(await save(d=>{orders=tradeSave(d,state.items,state.mm,v.buyer)},'Taklif saqlandi')){
+    if(await save(d=>{orders=tradeSave(d,state.items,state.mm,v.buyer)
+     if(state.analysis){
+      const {maximum,delivery}=state.analysis
+      for(const o of orders){
+       if(maximum)o.note+=' · Narx chegarasi '+money(maximum)+'/kg'
+       if(delivery)o.note+=' · Xaridor aytgan vaqt «'+delivery+'» ('+day()+')'
+      }
+     }},'Taklif saqlandi')){
      popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(plan.total)}</p>${quickOrders(orders)}<div class="actions foot">${shareOrders(orders)}${button('Yangi so‘rov',"dlg.close();document.getElementById('newAsk').click()",'plus','outline')}${button('Buyurtmalar',"go('orders')",'bag','primary')}</div>`)
     }else if(!dlg.open)draw()
    })
