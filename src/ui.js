@@ -8,7 +8,7 @@ function fail(s){if(dlg.open&&$('fail')){$('fail').textContent=s;$('fail').scrol
 function menu(on){document.body.classList.toggle('open',on)}
 function go(p,f='',push=true,focus=false){
  if(!db)return ready.then(()=>go(p,f,push,focus))
- market.leave()
+ desk.leave();market.leave()
  const url=focus?'#sanash':'#ish/'+p
  if(push&&location.hash!==url)history.pushState(null,'',url)
  document.body.classList.remove('front')
@@ -28,7 +28,7 @@ function options(entries,sel){return entries.map(([v,s])=>`<option value="${esc(
 function render(){
  const a=summary(db)
  $('nav').innerHTML=`<button class="logo" onclick="toSite()">${logo}BirIz <em>AI</em></button>
- <nav><button onclick="toSite('ekotizim')">${icon('home',21)}Ekotizim</button><button onclick="menu(false);pilot()">${icon('spark',21)}SavdoPilot</button>${Object.entries(pages).map(([k,[i,t]],j)=>(j===0?'<h4>Asosiy</h4>':j===5?'<h4>Tahlil</h4>':'')+`<button class="${page===k?'active':''}" onclick="go('${k}')">${icon(i,21)}${t}</button>`).join('')}
+ <nav><button onclick="toSite('ekotizim')">${icon('home',21)}Ekotizim</button><button onclick="menu(false);desk.askHere()">${icon('spark',21)}SavdoPilot</button>${Object.entries(pages).map(([k,[i,t]],j)=>(j===0?'<h4>Asosiy</h4>':j===5?'<h4>Tahlil</h4>':'')+`<button class="${page===k?'active':''}" onclick="go('${k}')">${icon(i,21)}${t}</button>`).join('')}
  <div class="sep"></div><button onclick="settings()">${icon('settings')}Sozlamalar</button><button onclick="help()">${icon('help')}Yordam</button></nav>
  ${fields()}`
  $('top').innerHTML=`<button class="small mobile" aria-label="Menyu" onclick="menu(true)">${icon('menu',24)}</button>

@@ -410,7 +410,7 @@ const market=(()=>{
   canvas.addEventListener('pointerup',release)
   canvas.addEventListener('pointercancel',release)
  }
- async function start(){
+ async function start(target){
   active=true
   document.body.classList.add('exploring')
   if(mode!==cartMode){cartMode=mode;cart.fill(0);counter()}
@@ -419,6 +419,7 @@ const market=(()=>{
    listen(renderer.canvas)
   }
   measure();changeView(Math.round(pos))
+  if(target)stepTo(target)
   if(loaded)return request()
   const loader=$('marketLoader')
   const font=document.fonts.load('900 50px Archivo').catch(()=>{})

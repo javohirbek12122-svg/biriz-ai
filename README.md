@@ -1,12 +1,25 @@
-# BirIz AI · MVP 3.0
+# BirIz AI · MVP 4.0
 
 [GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
 
 Meva ulgurji savdosi uchun brauzerda ishlaydigan o‘zbekcha prototip. Xomashyo partiyasi, xaridor talabi, sifat namunasi, qaytim va to‘lovlar o‘zaro bog‘langan. Demo namunaviy ma’lumotlardan boshlanadi. Bu yerda haqiqiy pul o‘tkazmalari bajarilmaydi.
 
+## SavdoPilot
+
+Bosh sahifada xaridor xabarini kiriting. Telefonda natija kartasi birinchi ko‘rinadi. Kompyuterda talab va tayyor javob yonma-yon turadi.
+
+1. **Ikki xil olma** misolini bosing yoki “Bir tonna Gala va ikki yuz kilo Golden, kamida yetmish millimetr” deb yozing. Yangi demo omborida 1 200 kg uchun 9 500 000 so‘m chiqadi. **Hisob asoslari**da narx, tanlangan partiyalar va namuna natijalari ko‘rinadi.
+2. Keyingi xabarda “Goldenni 350 kg qil” deb yozing. Gala 1 000 kg bo‘lib qoladi, jami 10 625 000 so‘mga o‘zgaradi. “2 quti Fuji qo‘sh” yoki “75 mm qil” kabi qisqa buyruqlarni ham sinang. Quti 20 kg deb olinadi. Diametr berilmasa, 65 mm taklif qilinadi. Ikkala qiymatni ham vazn yoki diametr maydonida tahrirlash mumkin.
+3. **Русский** yoki **O‘zbekcha** tugmasi tayyor javob tilini o‘zgartiradi. Javobni nusxalang yoki xaridor nomini kiritib saqlang. Alohida navlar bo‘yicha yozuvlar bir tranzaksiyada saqlanadi. Qoldiq yetmasa, hajmni tekshiring. Taklifni saqlash omborni kamaytirmaydi.
+4. “Gala necha pul?”, “Omborda qancha olma bor?” va “Kim qarzdor?” so‘rovlarini sinang. Natija joriy ombordagi yozuvlardan olinadi.
+
+**Ovoz** tugmasida o‘zbekcha yoki ruscha nutqni tanlang va tinglashni boshlang. Ovoz faqat tasdiqdan keyin yoqiladi. Brauzer nutqni tanish uchun ovozni o‘z xizmatiga uzatishi mumkin. Maxfiy ma’lumot aytmang. BirIz audio yozuvni saqlamaydi. Brauzer, til yoki internet ovozli kiritishga mos kelmasa, xabarni yozing. Matn tahlildan oldin tekshiriladi.
+
+**Fayl** belgisi UTF-8 formatidagi TXT, SRT yoki VTT matnlarini qurilmada ochadi. Fayl chegarasi 1 MB. Kerakli parchani belgilang yoki tahrirlang. Xabar chegarasi 1 200 belgi. Bu funksiya tayyor transkript bilan ishlaydi. Audio yoki video faylni bevosita ochmaydi.
+
 ## Meva markazi
 
-Bosh sahifada markazning tomi ochiq maketi turadi. Ustidagi belgi yoki pastki qatordan xonani tanlang. **Reja** markazni yuqoridan ko‘rsatadi. **Sayr** oxirgi tashrif buyurilgan xonaga olib boradi.
+Bosh sahifadagi [3D sayr](https://javohirbek12122-svg.github.io/biriz-ai/#sayr) havolasini oching. Maketdagi belgi yoki pastki qatordan xonani tanlang. **Reja** markazni yuqoridan ko‘rsatadi. **Sayr** oxirgi tashrif buyurilgan xonaga olib boradi.
 
 - **Kirish** orqali SavdoPilot va AquaMind ochiladi. **Rasta**da olmalar va tarozi, **Saralash**da BirIz Vision va namuna mashqi bor. **Qadoqlash**da narx, taklif rasmi va tender vositalari ishlaydi. **Ombor**da qoldiq va hisob-kitoblarni ko‘rish mumkin.
 - W va S bilan oldinga va orqaga yuring. A va D bilan yoki ekranni surib atrofga qarang. Yo‘nalish tugmalari va sichqoncha g‘ildiragi ham ishlaydi. Esc ochiq oynani yopadi yoki maketga qaytaradi. Telefonda pastki qatorlarni yon tomonga suring.
@@ -17,14 +30,14 @@ Markaz BirIz AI uchun yaratilgan tasvirlardan tuzilgan virtual sayr. Kamera va y
 
 ## Ekotizimni sinash
 
-[Ekotizim](https://javohirbek12122-svg.github.io/biriz-ai/#bosh) sahifasidagi **Bepul boshlash** tugmasi SavdoPilot’ni ochadi. **Ish maydoni** orqali ombor va buyurtmalarga o‘ting. Avvalgi bazadagi yozuvlar saqlanadi.
+[Ekotizim](https://javohirbek12122-svg.github.io/biriz-ai/#ekotizim) sahifasida to‘qqizta vosita bor. **Ish maydoni** orqali ombor va buyurtmalarga o‘ting. Avvalgi bazadagi yozuvlar saqlanadi.
 
-1. Yangi demo omborida “1 tonna Gala olmasi kerak, diametri kamida 70 mm” deb yozing. A13 dan 820 kg va A17 dan 180 kg olinadi. Saralash uchun 15 foiz zaxira kiritsangiz, taqsimot 697 va 303 kg bo‘ladi. Zaxirani sotuvchi belgilaydi. Tizim namuna donalaridan mos vaznni hisoblamaydi.
+1. **Narxchi**ni oching. Yangi demo omborida “1 tonna Gala olmasi kerak, diametri kamida 70 mm” deb yozing. A13 dan 820 kg va A17 dan 180 kg olinadi. Saralash uchun 15 foiz zaxira kiritsangiz, taqsimot 697 va 303 kg bo‘ladi. Zaxirani sotuvchi belgilaydi. Tizim namuna donalaridan mos vaznni hisoblamaydi.
 2. **Narxchi**da 20 kg sig‘imli qutini 3 000 so‘mdan, yetkazishni 50 000 so‘m va ustamani 10% qilib ko‘ring. 50 ta quti bilan jami 9 020 000 so‘m chiqadi. **TenderMind**da 9 000 so‘m/kg chegara belgilansa, bu taklifni saqlash to‘xtaydi. Boshqa tender talablari qo‘lda tekshiriladi.
 3. Xaridor nomini yozib taklifni saqlang. Har bir partiyaga alohida buyurtma bir tranzaksiyada yoziladi. **BirIz Studio**da bog‘langan takliflarni bitta PNG rasmga birlashtirish mumkin. Tahrirlangan, jo‘natilgan yoki bekor qilingan taklif guruhdan chiqadi.
 4. **PulOqim** ochiq hisoblarni ko‘rsatadi. **AquaMind** partiyaga sug‘orish rejasi, amaldagi sarf va kuzatuvlarni biriktiradi. **MentorMind** uchta mashq bilan savdo hisobini tushuntiradi.
 
-**SavdoPilot** o‘zbekcha va ruscha qisqa misollardan tuzilgan mahalliy TF-IDF klassifikatori va kalit so‘zlar orqali yo‘nalishni aniqlaydi. Nav, miqdor va diametr qoidalar bilan ajratiladi. Bir so‘rovda bitta navdan foydalaning. Aniq yozilmagan qiymatlarni tekshiring. Javoblar ombor yozuvlariga asoslanadi. Tashqi AI, tender portali, bank yoki messenjer API’lari ulanmagan.
+**SavdoPilot** o‘zbekcha va ruscha qisqa misollardan tuzilgan mahalliy TF-IDF klassifikatori va kalit so‘zlar orqali yo‘nalishni aniqlaydi. Nav, miqdor va diametr qoidalar bilan ajratiladi. Yordamchi har bir nav uchun bitta vazn va barcha navlar uchun umumiy eng kichik diametrni qabul qiladi. Narxchi va TenderMind’da bir martada bitta navni hisoblang. Aniq yozilmagan qiymatlarni tekshiring. Javoblar ombor yozuvlariga asoslanadi. Matn uchun tashqi generativ model, tender portali, bank yoki messenjer API’lari ulanmagan. Saytga maxfiy kalit yozilmaydi.
 
 ## BirIz Vision
 
@@ -65,8 +78,9 @@ node test.cjs
 node vision.test.cjs
 node engine.test.cjs
 node market.test.cjs
+node brief.test.cjs
 ```
 
-Natija `dist/index.html` ichida. Hisoblar butun so‘mda, vazn grammlarda. `src/model.js` biznes qoidalarini, `src/storage.js` IndexedDB yozuvlarini, `src/detect.js` tasvir tahlilini, `src/vision.js` sanash oynasini boshqaradi. Yangi sahifa va navigatsiya `src/site.js`, so‘rov tasnifi va partiya taqsimoti `src/engine.js`, narx muharriri `src/pilot.js`, qolgan vositalar `src/modules.js` ichida. Kamera va yoritishni `src/scene.js`, sayr boshqaruvi va savatni `src/market.js`, ko‘rinishni `src/market.css` boshqaradi. Inter, Archivo va Figtree litsenziyalari `src/OFL.txt`, `src/archivo-OFL.txt` va `src/figtree-OFL.txt` ichida.
+Natija `dist/index.html` ichida. Hisoblar butun so‘mda, vazn grammlarda. `src/model.js` biznes qoidalarini, `src/storage.js` IndexedDB yozuvlarini, `src/detect.js` tasvir tahlilini, `src/vision.js` sanash oynasini boshqaradi. Yangi sahifa va navigatsiya `src/site.js`, so‘rov tasnifi va partiya taqsimoti `src/engine.js`, narx muharriri `src/pilot.js`, qolgan vositalar `src/modules.js` ichida. So‘rov tahlili va keyingi xabarlar `src/brief.js`, yordamchi ekrani `src/desk.js` va `src/desk.css` ichida. Kamera va yoritishni `src/scene.js`, sayr boshqaruvi va savatni `src/market.js`, ko‘rinishni `src/market.css` boshqaradi. Inter, Archivo va Figtree litsenziyalari `src/OFL.txt`, `src/archivo-OFL.txt` va `src/figtree-OFL.txt` ichida.
 
 GitHub Pages `main` shoxining ildizidan avtomatik nashr qiladi. Testlardan so‘ng o‘zgargan manba fayllarini commit qilib, `git push origin main` bilan jo‘nating.

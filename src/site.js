@@ -1,5 +1,10 @@
 'use strict';
 Object.assign(paths,{
+ cube:'M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12m9-5-9 5-9-5m4.5-2.5 9 5',
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8',
+ send:'M12 20V4m-7 7 7-7 7 7',
+ back:'M21 12H4m7-7-7 7 7 7',
+ clip:'M20 11 11 20a5.5 5.5 0 0 1-7.8-7.8L13 2.4a3.8 3.8 0 0 1 5.4 5.4l-9.1 9.1a2.1 2.1 0 0 1-3-3L15 5.2',
  arrow:'M3 12h17m-7-7 7 7-7 7',
  spark:'M10 3c.8 6.2 2.3 8 8 9-5.7 1-7.2 2.8-8 9-1-6.2-2.5-8-8-9 5.5-1 7-2.8 8-9ZM19 2v6m-3-3h6',
  play:'M6 4.7v14.6c0 .8.9 1.3 1.6.9l12-7.3c.7-.4.7-1.4 0-1.8l-12-7.3C6.9 3.4 6 3.9 6 4.7Z',
@@ -23,9 +28,9 @@ const actors=[
 ]
 const toolImage=k=>`<img src="${toolsList.find(t=>t[0]===k)[3]}" width="100" height="100" alt="">`
 function initSite(){
- document.querySelectorAll('.wordmark').forEach(n=>n.innerHTML=logo.replaceAll(/#[0-9a-f]{6}/gi,'#c0fa79')+'BirIz<span>AI</span>')
+ document.querySelectorAll('.wordmark').forEach(n=>n.innerHTML=(n.closest('footer')?logo.replaceAll(/#[0-9a-f]{6}/gi,'#c0fa79'):logo)+'BirIz<span>AI</span>')
  document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon,({grid:17,down:16,spark:17,scan:24,play:20})[n.dataset.icon]||22))
- $('products').innerHTML=toolsList.map(([k,name,desc,,tone])=>`<button class="product-link" style="--tone:${tone}" onclick="openTool('${k}')">${toolImage(k)}<i>${icon('arrow',20)}</i><b>${name}</b><span>${desc}</span></button>`).join('')
+ $('products').innerHTML=[0,3,2,7,1,4,5,6,8].map(i=>toolsList[i]).map(([k,name,desc,,tone])=>`<button class="product-link" style="--tone:${tone}" onclick="openTool('${k}')">${toolImage(k)}<i>${icon('arrow',20)}</i><b>${name}</b><span>${desc}</span></button>`).join('')
  $('toolsMenu').innerHTML=toolsList.map(([k,name])=>`<button onclick="openTool('${k}')">${toolImage(k)}${name}</button>`).join('')+'<a href="#ekotizim">Barcha modullar '+icon('next',16)+'</a>'
  $('personas').innerHTML=actors.map(([k,title,desc,action,i])=>`<button onclick="openTool('${k}')">${icon(i,32)}<b>${title}</b><p>${desc}</p><span class="text-action">${action} ${icon('arrow')}</span></button>`).join('')
  window.addEventListener('hashchange',route)
@@ -44,22 +49,17 @@ function toggleTools(show=$('toolsMenu').hidden){
  $('toolsMenu').hidden=!show
  $('selector').setAttribute('aria-expanded',show)
 }
-function slideTools(direction){
- const rail=$('products'),step=rail.children[1].offsetLeft-rail.children[0].offsetLeft
- const end=rail.scrollWidth-rail.clientWidth
- const pos=direction>0&&rail.scrollLeft>=end-3?0:direction<0&&rail.scrollLeft<3?end:rail.scrollLeft+step*direction
- rail.scrollTo({left:pos,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
-}
 function openTool(k){
  mobileNav(false)
  if(!db)return ready.then(()=>openTool(k))
- const actions={vision:()=>go('vision','',true,true),chat:()=>pilot(),crate:()=>inventoryView(),calc:()=>pilot('',false,'calc'),tender:()=>pilot('',false,'tender'),truck:balances,water:()=>fieldBook(),studio:()=>studio(),mentor:()=>mentor()}
+ const actions={vision:()=>go('vision','',true,true),chat:()=>desk.askHere(),crate:()=>inventoryView(),calc:()=>pilot('',false,'calc'),tender:()=>pilot('',false,'tender'),truck:balances,water:()=>fieldBook(),studio:()=>studio(),mentor:()=>mentor()}
  actions[k]()
 }
 function route(){
  if(!db)return
  const hash=location.hash.slice(1)
- const wantMarket=!hash||hash==='sayr'
+ desk.leave()
+ const wantMarket=hash==='sayr'||/^sayr\/[2-6]$/.test(hash)
  if(!wantMarket)market.leave()
  if(hash==='sanash')return go('vision','',false,true)
  if(hash.startsWith('ish/')&&Object.hasOwn(pages,hash.slice(4)))return go(hash.slice(4),'',false)
@@ -68,7 +68,10 @@ function route(){
  document.body.classList.remove('focus-mode')
  document.body.classList.add('front')
  page='home'
- if(wantMarket)return market.start()
+ if(wantMarket)return market.start(hash.includes('/')?Number(hash.split('/')[1]):undefined)
+ desk.show(hash)
+ if(hash==='natija')return
+ if(hash==='ekotizim')desk.expand(true)
  if(['bosh','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
  else window.scrollTo(0,0)
 }
