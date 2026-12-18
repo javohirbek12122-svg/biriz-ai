@@ -2,13 +2,16 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fcf8ee"><title>BirIz AI — Meva savdosi uchun AI yordamchi</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOSIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIiBmaWxsPSJub25lIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PHBhdGggZmlsbD0iIzExOTQ2NSIgZD0iTTE3LjggMzZDNiAzNCAxIDI2IDEgMTVjMTItLjIgMTguMyA4IDE2LjggMjEiLz48cGF0aCBmaWxsPSIjMDc2MTQ1IiBkPSJNMjEgMzZjMC0xNSA3LTIwIDE4LTIyIDAgMTItNiAyMS0xOCAyMiIvPjxwYXRoIGZpbGw9IiM0YWJiNzgiIGQ9Ik0xOS4zIDIyQzEyIDE2LjIgMTIuOSA4LjUgMjAgMmM2LjYgNi44IDYuNSAxMy40LS43IDIwIi8+PC9zdmc+">
+<meta name="theme-color" content="#fcfcf7"><title>BirIz AI — Meva savdosi uchun AI yordamchi</title>
 <meta name="description" content="BirIz AI orqali olmani sanang, partiyani xaridor talabiga solishtiring, narx taklifi tuzing va to‘lovlarni kuzating.">
-<link rel="stylesheet" href="src/style.css?v=5.0.0">
-<link rel="stylesheet" href="src/site.css?v=5.0.0">
-<link rel="stylesheet" href="src/market.css?v=5.0.0">
-<link rel="stylesheet" href="src/desk.css?v=5.0.0">
-<link rel="stylesheet" href="src/journey.css?v=5.0.0">
+<link rel="stylesheet" href="src/style.css?v=6.0.0">
+<link rel="stylesheet" href="src/site.css?v=6.0.0">
+<link rel="stylesheet" href="src/market.css?v=6.0.0">
+<link rel="stylesheet" href="src/desk.css?v=6.0.0">
+<link rel="stylesheet" href="src/journey.css?v=6.0.0">
+<link rel="stylesheet" href="src/launch.css?v=6.0.0">
+<meta name="referrer" content="no-referrer">
 </head>
 <body class="front">
 <div id="market" role="main" aria-label="BirIz AI meva markazi">
@@ -39,43 +42,59 @@
  <div id="marketLoader" role="status"><span>BirIz AI</span></div>
 </div>
 <div id="journey" hidden role="main" tabindex="-1"></div>
+<div id="buyerView" role="main" hidden></div>
 <div id="landing">
  <div id="bosh">
   <div class="wrap mast" role="navigation" aria-label="Sayt menyusi">
    <a href="#bosh" class="wordmark" aria-label="BirIz AI bosh sahifasi"></a>
    <div class="site-nav" id="siteNav">
-    <a href="#bosh" class="current">Yordamchi</a>
+    <a href="#pilot" class="current">SavdoPilot</a>
     <div class="drop-holder">
      <button id="selector" aria-expanded="false" aria-controls="toolsMenu" onclick="toggleTools()">Vositalar <span data-icon="down"></span></button>
      <div id="toolsMenu" hidden></div>
     </div>
-    <a href="#sayr">3D sayr</a><a href="#manzillar">Yangi bo‘limlar</a>
+    <a href="#sayr">3D sayr</a><a href="#manzillar">Ekotizim</a>
     <a class="phone-place" href="#bog">Bog‘ xaritasi</a><a class="phone-place" href="#vitrina">Meva vitrinasi</a><a class="phone-place" href="#hikoya">Bog‘dan xaridorgacha</a>
    </div>
    <button id="deskMode" onclick="workspace()" aria-label="Omborni tanlash"><i></i><span>Demo ombori</span><span data-icon="down"></span></button>
    <button class="app-link" onclick="go('home')" aria-label="Ish maydoni">Ish maydoni <span data-icon="arrow"></span><span data-icon="grid"></span></button>
    <button id="hamburger" aria-label="Menyu" aria-expanded="false" aria-controls="siteNav" onclick="mobileNav()"><span data-icon="menu"></span></button>
   </div>
-  <div class="wrap desk-hero">
-   <div class="desk-lead">
-    <div class="pilot-label"><span data-icon="spark"></span> SavdoPilot</div>
-    <h1>Meva savdosida<br><strong>AI yordamchingiz</strong></h1>
-    <p>Xaridor xabarini yozing yoki ayting. BirIz omborni tekshiradi va narx taklifini tayyorlaydi.</p>
-    <div id="firstComposer"></div>
-    <div class="try-row"><span>Sinab ko‘ring</span><button data-sample="0">Ikki xil olma</button><button data-sample="1">Qoldiq</button><button data-sample="2">Qarzlar</button></div>
+  <div class="wrap launch-hero">
+   <div class="launch-copy">
+    <div class="sector"><span data-icon="store"></span> Ulgurji meva savdosi</div>
+    <h1>Ombordan<br><strong>xaridorgacha.</strong></h1>
+    <p>Mevangizni hisobga oling, xaridor xabaridan narx taklifini tayyorlang va har bir to‘lovni kuzating.</p>
+    <div class="hero-row"><button id="startBusiness" onclick="launchSeller()">Ishni boshlash</button><button id="launchDemo" onclick="tryDemo()">SavdoPilotni sinash</button></div>
+    <div class="hero-notes"><span data-icon="check"></span> Bepul boshlang <span data-icon="check"></span> O‘zbekcha va ruscha so‘rovlar</div>
+    <button id="startCloud" class="cloud-home" hidden onclick="launchSeller()">Shaxsiy bulutli ombor</button>
    </div>
-   <div class="desk-vista">
-    <div class="desk-scene">
-     <img src="assets/island.webp" alt="BirIz meva markazining ichki ko‘rinishi" width="1672" height="941" fetchpriority="high">
-     <a href="#sayr" class="run-tour" aria-label="Meva markaziga kirish"></a>
-     <button class="spot-link inspect" data-tool="vision"><i></i><span>Saralash</span></button>
-     <button class="spot-link stock" data-tool="crate"><i></i><span>Ombor</span></button>
-     <button class="spot-link retail" data-place="3"><i></i><span>Rasta</span></button>
+   <div class="hero-photo">
+    <img src="assets/harvest.webp" alt="Bog‘da yangi terilgan Gala olmalari" width="1254" height="1254" fetchpriority="high">
+    <div class="price-demo">
+     <div class="price-head"><b>Gala olmasi</b><span>Narx misoli</span></div>
+     <div class="demo-sub">8 000 so‘m/kg · 1 quti 20 kg</div>
+     <div class="demo-base"><div><strong id="sampleSum" aria-live="polite"></strong><span id="sampleKg"></span></div>
+      <div class="step-demo"><button id="fewer" aria-label="Bir quti kamaytirish" onclick="stepExample(-1)">−</button><b id="boxDemo">3</b><button id="moreBoxes" aria-label="Bir quti qo‘shish" onclick="stepExample(1)">+</button></div>
+     </div>
     </div>
-    <a class="tour-entry" href="#sayr"><span data-icon="cube"></span> Markaz bo‘ylab 3D sayr <span data-icon="arrow"></span></a>
+   </div>
+  </div>
+  <div class="wrap pilot-start" id="pilot">
+   <div class="pilot-brief"><div class="sector"><span data-icon="mic"></span> SavdoPilot</div>
+    <h2>Xaridor nima so‘radi?</h2>
+    <p>Xabarni yozing yoki ayting. SavdoPilot mavjud partiyalarni topib, hisob va tayyor javobni chiqaradi.</p>
+    <button id="askMode" onclick="workspace()">Demo ombori</button>
+   </div>
+   <div class="pilot-body"><div id="firstComposer"></div>
+    <div class="try-row"><span>Misollar</span><button data-sample="0">Ikki xil olma</button><button data-sample="1">Qoldiq</button><button data-sample="2">Qarzlar</button></div>
    </div>
   </div>
   <div class="wrap" id="deskResults" hidden></div>
+ </div>
+ <div class="wrap quick-catalog">
+  <div><h2>Xaridor uchun katalog</h2><p>Navlar, narxlar va mavjud vaznni tanlang. Xaridor havolani telefonda ochib, so‘rov tayyorlaydi.</p></div>
+  <button class="btn primary" id="buildCatalog" onclick="makeSheet()">Katalog yaratish</button>
  </div>
  <div class="wrap" id="manzillar" role="navigation" aria-label="BirIz bo‘limlari">
   <a class="j-map" href="#bog"><span>Ombor va hosil</span><strong>Bog‘ xaritasi</strong><i data-icon="arrow"></i></a>
@@ -112,12 +131,12 @@
  <div class="wrap questions" id="savollar">
   <h2>Ko‘p so‘raladigan savollar</h2>
   <div>
-   <details><summary>BirIz AI’dan bepul foydalansa bo‘ladimi?</summary><p>Ha. Ro‘yxatdan o‘tmasdan namuna bilan sinab ko‘ring. Ish maydonida “Demo rejimi” orqali “Mening omborim”ga o‘tib, o‘z partiyalaringizni qo‘shishingiz mumkin.</p></details>
+   <details><summary>BirIz AI’dan bepul foydalansa bo‘ladimi?</summary><p>Ha. Ro‘yxatdan o‘tmasdan namuna bilan sinab ko‘ring. “Ishni boshlash” tugmasi orqali o‘z partiyangizni kiriting.</p></details>
    <details><summary>Ovozli so‘rov qanday ishlaydi?</summary><p>Ovoz tugmasidan tilni tanlang. Brauzer ovozni matnga aylantirish uchun o‘z xizmatiga yuborishi mumkin. BirIz audio yozuvni saqlamaydi. Tahlildan oldin matnni tekshiring. Ovoz ishlamasa, so‘rovni yozing.</p></details>
    <details><summary>Yordamchi qanday ishlaydi?</summary><p>Mahalliy matn klassifikatori so‘rov turini topadi. Nav, vazn va o‘lcham qoidalar bilan ajratiladi. Narx ombordagi yozuvlarga asoslanadi. Taklifni saqlashdan oldin har bir qiymatni tekshirish mumkin.</p></details>
    <details><summary>Suratdan olma sifati ham aniqlanadimi?</summary><p>Vision bir xil fonda alohida turgan olmalarni rangi va shakli bo‘yicha sanaydi. Nav va vaznni o‘zingiz kiritasiz. Diametr bo‘yicha moslik qo‘lda o‘lchangan namunadan hisoblanadi. Namuna butun partiya sifatini kafolatlamaydi.</p></details>
-   <details><summary>Ma’lumotlarim qayerda saqlanadi?</summary><p>Yozuvlar va rasmlar shu brauzerning IndexedDB xotirasida saqlanadi. Boshqa qurilmalarga avtomatik o‘tmaydi. Brauzer ma’lumotlarini tozalashdan oldin ish maydonidagi sozlamalardan zaxira nusxasini yuklab oling.</p></details>
-   <details><summary>Taklif xaridorga o‘zi yuboriladimi?</summary><p>Taklifni nusxalab, rasm yoki PDF shaklida o‘zingiz yuborasiz. Jo‘natish va to‘lovlar faqat ichki qayd sifatida tasdiqlanadi. Sayt pul o‘tkazmaydi.</p></details>
+   <details><summary>Ma’lumotlarim qayerda saqlanadi?</summary><p id="storeFaq">Yozuvlar va rasmlar shu brauzerning IndexedDB xotirasida saqlanadi. Boshqa qurilmalarga avtomatik o‘tmaydi. Brauzer ma’lumotlarini tozalashdan oldin ish maydonidagi sozlamalardan zaxira nusxasini yuklab oling.</p></details>
+   <details><summary>Taklif xaridorga o‘zi yuboriladimi?</summary><p>Taklifni havola, matn, rasm yoki PDF shaklida o‘zingiz yuborasiz. Jo‘natish va to‘lovlar faqat ichki qayd sifatida tasdiqlanadi. Sayt pul o‘tkazmaydi.</p></details>
   </div>
  </div>
  <footer><div class="wrap"><a class="wordmark" href="#bosh" aria-label="BirIz AI bosh sahifasi"></a><a href="#ekotizim">Ekotizim</a><a href="#savollar">Savollar</a><button class="cta" onclick="toSite()">Yordamchi <span data-icon="arrow"></span></button></div></footer>
@@ -131,21 +150,24 @@
 <dialog id="popup" aria-labelledby="popTitle"></dialog>
 <div id="toast" role="status"></div>
 <div id="print"></div>
-<script src="src/model.js?v=5.0.0"></script>
-<script src="src/art.js?v=5.0.0"></script>
-<script src="src/ui.js?v=5.0.0"></script>
-<script src="src/storage.js?v=5.0.0"></script>
-<script src="src/detect.js?v=5.0.0"></script>
-<script src="src/vision.js?v=5.0.0"></script>
-<script src="src/engine.js?v=5.0.0"></script>
-<script src="src/brief.js?v=5.0.0"></script>
-<script src="src/site.js?v=5.0.0"></script>
-<script src="src/pilot.js?v=5.0.0"></script>
-<script src="src/modules.js?v=5.0.0"></script>
-<script src="src/scene.js?v=5.0.0"></script>
-<script src="src/market.js?v=5.0.0"></script>
-<script src="src/desk.js?v=5.0.0"></script>
-<script src="src/crate.js?v=5.0.0"></script>
-<script src="src/journey.js?v=5.0.0"></script>
-<script src="src/forms.js?v=5.0.0"></script>
+<script src="src/model.js?v=6.0.0"></script>
+<script src="src/art.js?v=6.0.0"></script>
+<script src="src/ui.js?v=6.0.0"></script>
+<script src="src/cloud.js?v=6.0.0"></script>
+<script src="src/storage.js?v=6.0.0"></script>
+<script src="src/detect.js?v=6.0.0"></script>
+<script src="src/vision.js?v=6.0.0"></script>
+<script src="src/engine.js?v=6.0.0"></script>
+<script src="src/brief.js?v=6.0.0"></script>
+<script src="src/site.js?v=6.0.0"></script>
+<script src="src/pilot.js?v=6.0.0"></script>
+<script src="src/modules.js?v=6.0.0"></script>
+<script src="src/scene.js?v=6.0.0"></script>
+<script src="src/market.js?v=6.0.0"></script>
+<script src="src/desk.js?v=6.0.0"></script>
+<script src="src/crate.js?v=6.0.0"></script>
+<script src="src/journey.js?v=6.0.0"></script>
+<script src="src/shop.js?v=6.0.0"></script>
+<script src="src/launch.js?v=6.0.0"></script>
+<script src="src/forms.js?v=6.0.0"></script>
 </body></html>

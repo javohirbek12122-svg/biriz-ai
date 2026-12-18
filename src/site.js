@@ -58,7 +58,7 @@ function openTool(k){
 function route(){
  if(!db)return
  const hash=location.hash.slice(1)
- desk.leave();journey.leave()
+ desk.leave();journey.leave();leaveBuyer()
  const wantMarket=hash==='sayr'||/^sayr\/[2-6]$/.test(hash)
  if(!wantMarket)market.leave()
  if(hash==='sanash')return go('vision','',false,true)
@@ -68,12 +68,13 @@ function route(){
  document.body.classList.remove('focus-mode')
  document.body.classList.add('front')
  page='home'
+ if(hash.startsWith('taklif/'))return buyerView(hash.slice(7))
  if(wantMarket)return market.start(hash.includes('/')?Number(hash.split('/')[1]):undefined)
  if(['bog','vitrina','hikoya'].includes(hash))return journey.open(hash)
- desk.show(hash)
+ desk.show(hash);updateLanding()
  if(hash==='natija')return
  if(hash==='ekotizim')desk.expand(true)
- if(['bosh','manzillar','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
+ if(['bosh','pilot','manzillar','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
  else window.scrollTo(0,0)
 }
 function toSite(id='bosh'){
@@ -81,7 +82,7 @@ function toSite(id='bosh'){
  else location.hash=id
 }
 function modeLine(){
- return `<div class="mode-line">${icon('store',16)} ${mode==='demo'?'Demo ombori':'Mening omborim'} · ${volatile?'Vaqtinchalik xotira':bad?'Saqlashda xato':'Shu brauzerda'}<button class="link" onclick="workspace()">Almashtirish</button></div>`
+ return `<div class="mode-line">${icon('store',16)} ${mode==='demo'?'Demo ombori':'Mening omborim'} · ${locationName()}<button class="link" onclick="workspace()">Almashtirish</button></div>`
 }
 function tour(i){
  const steps=[

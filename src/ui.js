@@ -8,7 +8,7 @@ function fail(s){if(dlg.open&&$('fail')){$('fail').textContent=s;$('fail').scrol
 function menu(on){document.body.classList.toggle('open',on)}
 function go(p,f='',push=true,focus=false){
  if(!db)return ready.then(()=>go(p,f,push,focus))
- desk.leave();journey.leave();market.leave()
+ desk.leave();journey.leave();market.leave();leaveBuyer()
  const url=focus?'#sanash':'#ish/'+p
  if(push&&location.hash!==url)history.pushState(null,'',url)
  document.body.classList.remove('front')
@@ -35,9 +35,9 @@ function render(){
  <button class="global" onclick="searchBox()">${icon('search')}<span>Buyurtma yoki partiya qidirish...</span><kbd>/</kbd></button>
  <div class="end flex"><button class="badge" onclick="workspace()">${icon('store',16)}<span>${mode==='demo'?'Demo rejimi':'Mening omborim'}</span>${icon('down',14)}</button><button class="bell" onclick="alerts()" aria-label="Bildirishnomalar">${icon('bell',22)}${a.due||a.credit||db.orders.some(o=>status(o)==='Taklif')?'<i></i>':''}</button><button class="profile" onclick="settings()"><b>B</b><span>Profil</span>${icon('down',16)}</button></div>`
  if(document.body.classList.contains('focus-mode'))$('top').innerHTML=`<button class="logo" onclick="toSite()">${logo}BirIz <em>AI</em></button><button class="link" onclick="toSite('ekotizim')">Ekotizim</button><button class="btn outline" onclick="go('home')">${icon('grid',16)}Ish maydoni</button>`
- const actions=page==='vision'?'<span class="badge">Qurilmada ishlaydi</span>':page==='home'||page==='orders'?[page==='home'?button('Partiya qo‘shish','lotForm()','box','outline'):'',button('Yangi buyurtma','orderForm()','plus','primary')].join(''):page==='stock'?button('Partiya qo‘shish','lotForm()','plus','primary'):page==='billing'||page==='report'?button('CSV yuklash','csv()','download','outline'):''
+ const actions=page==='home'&&mode==='real'&&!db.lots.length?'':page==='vision'?'<span class="badge">Qurilmada ishlaydi</span>':page==='home'||page==='orders'?[page==='home'?button('Partiya qo‘shish','lotForm()','box','outline'):'',button('Yangi buyurtma','orderForm()','plus','primary')].join(''):page==='stock'?button('Katalog','makeSheet()','copy','outline')+button('Partiya qo‘shish','lotForm()','plus','primary'):page==='billing'||page==='report'?button('CSV yuklash','csv()','download','outline'):''
  main.innerHTML=`${bad||volatile?'<p class="warn">'+(bad?'Ma’lumotlar shikastlangan. Asl nusxani sozlamalardan yuklab oling.':'Brauzer xotirasi yopiq. Ma’lumotlar faqat sahifa yopilguncha saqlanadi.')+'</p>':''}<div class="heading"><div><h1>${pages[page][1]}</h1><div class="subdate">${icon('cal',16)}${date(stamp(),true)}, ${weekdays[new Date().getDay()].toLowerCase()}</div></div><div class="actions">${actions}</div></div>
- ${page==='vision'?visionPage():page==='home'||page==='report'?cards(a)+charts()+(page==='home'?`<section class="card"><div class="cap"><h2>So‘nggi buyurtmalar</h2><button class="link" onclick="go('orders')">Barchasini ko‘rish ${icon('next',15)}</button></div>${orderTable(db.orders.slice(0,5))}</section>`:report(a)):page==='history'?historyPage():page==='billing'?finance(a)+listPage():listPage()}`
+ ${warehouseNotice()}${page==='vision'?visionPage():page==='home'?homeContent(a):page==='report'?cards(a)+charts()+report(a):page==='history'?historyPage():page==='billing'?finance(a)+listPage():listPage()}`
  if(page==='vision')startVision()
  if($('plot'))paintPlot()
  if($('list'))refreshList()

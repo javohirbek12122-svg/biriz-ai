@@ -1,5 +1,5 @@
 'use strict';
-// The assistant never sends typed messages, inventory or buyer names to an API.
+// Parsing runs locally. Confirmed edits use account storage in the hosted workspace.
 const desk=(()=>{
  const landing=$('landing'),host=$('deskResults')
  const samples=['1 tonna Gala va 200 kg Golden, kamida 70 mm','Omborda qancha olma bor?','Kim qarzdor?']
@@ -143,7 +143,7 @@ const desk=(()=>{
  }
  function askHere(){
   stopVoice();dlg.close()
-  if(location.hash!=='#bosh')history.pushState(null,'','#bosh')
+  if(location.hash!=='#pilot')history.pushState(null,'','#pilot')
   route()
   $('deskAsk').elements.note.focus({preventScroll:true})
  }
@@ -161,6 +161,7 @@ const desk=(()=>{
  function run(raw,form,follow){
   stopVoice()
   if(!db)return ready.then(()=>run(raw,form,follow))
+  if(mode==='real'&&!db.lots.length)return launchSeller()
   const parsed=tradeRead(raw,db.lots)
   const context=follow&&state?.kind==='quote'?state:null
   if(parsed.error)return note(form,parsed.error)
@@ -305,7 +306,7 @@ const desk=(()=>{
    'Taklifni saqlash',async v=>{
     let orders
     if(await save(d=>{orders=tradeSave(d,state.items,state.mm,v.buyer)},'Taklif saqlandi')){
-     popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(plan.total)}</p>${quickOrders(orders)}<div class="actions foot">${button('Yangi so‘rov',"dlg.close();document.getElementById('newAsk').click()",'plus','outline')}${button('Buyurtmalar',"go('orders')",'bag','primary')}</div>`)
+     popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(plan.total)}</p>${quickOrders(orders)}<div class="actions foot">${shareOrders(orders)}${button('Yangi so‘rov',"dlg.close();document.getElementById('newAsk').click()",'plus','outline')}${button('Buyurtmalar',"go('orders')",'bag','primary')}</div>`)
     }else if(!dlg.open)draw()
    })
  }

@@ -35,7 +35,26 @@ async function transaction(target,change){
  })
 }
 async function loadDB(target){
+ if(writing||loadingStore)return false
  const run=++readSession
+ if(hosted&&target==='real'){
+  loadingStore=true
+  document.body.classList.add('fetching')
+  try{
+   const row=await storeApi()
+   if(run!==readSession)return false
+   check(row.value)
+   if(!row.account||!Number.isSafeInteger(row.revision))throw Error('Ombor ma’lumoti to‘liq kelmadi.')
+   db=row.value;revision=row.revision;accountId=row.account;cloudStamp=row.updated
+   mode='real';volatile=false;bad=false
+   try{localStorage.setItem('biriz-active-v1',target)}catch{}
+   return true
+  }catch(err){
+   if(!db){db=seed();mode='demo';volatile=true;route()}
+   cloudProblem(err)
+   return false
+  }finally{loadingStore=false;document.body.classList.remove('fetching')}
+ }
  let current,legacy
  try{
   current=await transaction(target,row=>{
@@ -60,13 +79,16 @@ async function loadDB(target){
  return true
 }
 async function save(fn,message){
- if(writing)return false
+ if(writing||loadingStore)return false
  writing=true
  try{
   requireOk(!bad,'Yozuvni o‘qib bo‘lmadi. Asl faylni saqlab oling.')
   const next=structuredClone(db)
   fn(next);check(next)
-  if(!volatile){
+  if(inCloud()){
+   const result=await storeApi({value:next,revision,account:accountId})
+   revision=result.revision;cloudStamp=result.updated
+  }else if(!volatile){
    const key=mode,version=revision
    const result=await transaction(key,last=>{
     const old=last?.revision
@@ -77,14 +99,19 @@ async function save(fn,message){
   }
   db=next;dlg.close();render();toast(message);return true
  }catch(e){
-  if(e.message==='stale'){dlg.close();await loadDB(mode);render();toast('Boshqa oynada yozuv yangilandi. O‘zgarishni qaytadan kiriting.')}
+  if(e.message==='stale'){
+   dlg.close();writing=false
+   if(await loadDB(mode)){render();route();toast('Boshqa oynada ombor yangilandi. O‘zgarishni qaytadan kiriting.')}
+  }else if(e.message==='login')cloudProblem(e)
   else fail(e.name==='QuotaExceededError'?'Joy yetmadi. Yozuv saqlanmadi.':e.message)
   return false
  }finally{writing=false}
 }
 async function boot(){
- let initial='demo'
- try{if(localStorage.getItem('biriz-active-v1')==='real')initial='real'}catch{}
- await loadDB(initial)
- route()
+ let initial=hosted?'real':'demo'
+ try{
+  const last=localStorage.getItem('biriz-active-v1')
+  if(['demo','real'].includes(last))initial=last
+ }catch{}
+ if(await loadDB(initial))route()
 }

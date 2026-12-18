@@ -233,7 +233,7 @@ const market=(()=>{
     let orders
     if(await save(d=>{orders=basketDrafts(d,cart,+v.mm,v.buyer)},'Taklif saqlandi')){
      cart.fill(0);counter()
-     popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(sum(orders,o=>stats(o).invoice))}</p><p class="muted">${mode==='demo'?'Demo rejimi. ':''}Hech narsa jo‘natilmadi. Har bir partiyani jo‘natishdan oldin saralash kerak.</p>${quickOrders(orders)}${button('Buyurtmalar',"go('orders')",'bag','primary')}`)
+     popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(sum(orders,o=>stats(o).invoice))}</p><p class="muted">${mode==='demo'?'Demo rejimi. ':''}Hech narsa jo‘natilmadi. Har bir partiyani jo‘natishdan oldin saralash kerak.</p>${quickOrders(orders)}<div class="actions">${shareOrders(orders)}${button('Buyurtmalar',"go('orders')",'bag','primary')}</div>`)
     }
    },'dlg.close();market.basket()',true)
   const f=$('form')

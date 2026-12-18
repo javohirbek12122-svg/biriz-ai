@@ -89,7 +89,7 @@ function drawScan(){
  $('nApples').textContent=scan.points.length
  $('autoCount').textContent='Avtomatik hisob · '+scan.automatic+' dona'+(scan.automatic===200?' (chegara)':'')
  $('keepScan').disabled=scan.saved||(scan.example&&mode!=='demo')
- $('saveHint').textContent=scan.saved?'Natija saqlandi.':scan.example&&mode!=='demo'?'Namuna faqat demo rejimida saqlanadi.':'Surat va sanoq faqat shu brauzerda saqlanadi. Ombor vazni o‘zgarmaydi.'
+ $('saveHint').textContent=scan.saved?'Natija saqlandi.':scan.example&&mode!=='demo'?'Namuna faqat demo rejimida saqlanadi.':typeof inCloud==='function'&&inCloud()?'Saqlashni bossangiz, surat va sanoq shaxsiy bulutga yoziladi. Ombor vazni o‘zgarmaydi.':'Surat va sanoq faqat shu brauzerda saqlanadi. Ombor vazni o‘zgarmaydi.'
  sizeLabelText()
 }
 function adjustPoint(event){

@@ -93,6 +93,7 @@ const kinds={pay:'To‘lov',back:'Mahsulot qaytimi',refund:'Pul qaytarish'}
 function detail(id){
  const o=getOrder(id),l=getLot(o.lot),a=stats(o),draft=!o.sent&&!o.cancel,s=status(o)
  let actions=[
+ draft?shareOrders([o]):'',
  !o.cancel?button('Rasm',`studio('${id}')`,'image','outline'):'',
  draft?button('Tahrirlash',`orderForm('${l.id}','${id}')`,'edit','outline'):'',
  !o.cancel?button('Chop etish / PDF',`printOrder('${id}')`,'print','outline'):'',
@@ -173,10 +174,10 @@ function csv(){
 function settings(){
  menu(false)
  popup('Sozlamalar',`<form id="company">${input('Korxona nomi','company',db.company,'maxlength="80" placeholder="Korxona nomi"')}<div class="foot"><button class="btn primary">Saqlash</button></div></form>
- <h3>Ma’lumotlar</h3><p class="muted">Hozir ${mode==='demo'?'demo rejimi':'shaxsiy ombor'} ochiq. Ma’lumot faqat shu brauzerda turadi. Brauzer ma’lumotlarini tozalashdan yoki qurilmani almashtirishdan oldin zaxira oling.</p>
+ <h3>Ma’lumotlar</h3><p class="muted">Hozir ${mode==='demo'?'demo rejimi':'shaxsiy ombor'} ochiq. ${inCloud()?'Yozuvlar hisobingizga bog‘langan bulutli omborda saqlanadi. Boshqa qurilmada ham shu hisob bilan kiring.':'Ma’lumot shu brauzerda turadi. Qurilmani almashtirishdan oldin zaxira oling.'}</p>
  <div class="tools actions">${button('Rejimni tanlash','workspace()','switch','outline')}${button('Zaxira yuklash','backup()','download','outline')}</div>
  <label>Zaxiradan tiklash<input type="file" accept=".json" onchange="restore(this.files[0])"></label>
- <p class="muted">Faqat o‘zingiz saqlagan BirIz JSON faylini tanlang.</p>${mode==='demo'?button('Demoni qayta boshlash','resetDemo()','','subtle'):''}<p class="muted">BirIz AI · MVP 1.1 · IndexedDB</p>`)
+ <p class="muted">Faqat o‘zingiz saqlagan BirIz JSON faylini tanlang.</p>${mode==='demo'?button('Demoni qayta boshlash','resetDemo()','','subtle'):''}<p class="muted">BirIz AI · 6.0 · ${locationName()}</p>${hosted?'<a class="link" href="/signout-with-chatgpt?return_to=%2F" target="_top">Hisobdan chiqish</a>':''}<p></p>`)
  $('company').onsubmit=async e=>{e.preventDefault();let n=e.target.elements.company.value.trim();save(d=>{d.company=n;record(d,'Korxona nomi yangilandi',n)},'Nom saqlandi')}
 }
 function backup(){download('BirIz-'+mode+'-'+day()+'.json',bad?corruptCopy:JSON.stringify(db))}
@@ -194,7 +195,7 @@ function resetDemo(){
 function workspace(){
  popup('Ish rejimi',`<p>Demo va shaxsiy ombor alohida saqlanadi. Rejimni almashtirganda yozuvlar saqlanib qoladi.</p>${['demo','real'].map((m,i)=>`<button class="wideitem" onclick="switchMode('${m}')">${icon(i?'store':'grid')}<span>${i?'Mening omborim':'Demo rejimi'}<small>${i?'O‘z partiya va buyurtmalaringiz':'Sinov uchun namunaviy ma’lumotlar'}</small></span>${icon(mode===m?'check':'next')}</button>`).join('')}`)
 }
-async function switchMode(target){if(writing)return;if(volatile)return fail('Rejimni almashtirish uchun brauzer xotirasiga ruxsat kerak.');clearVision();if(await loadDB(target))go('home')}
+async function switchMode(target){if(writing)return;if(volatile&&!hosted)return fail('Rejimni almashtirish uchun brauzer xotirasiga ruxsat kerak.');clearVision();if(await loadDB(target))go('home')}
 function help(){
  menu(false)
  popup('BirIz AI qo‘llanmasi',`<h3>A17 misolini sinash</h3><ol><li>Demo rejimida #BZ-1018 taklifini oching. 20 ta olmadan 17 tasi 70 mm talabiga mos.</li><li>500 kg saralanganini belgilab, jo‘natishni tasdiqlang. Bu faqat ichki qayd, mijozga xabar yuborilmaydi.</li><li>10 kg qaytim va sababini kiriting. Hisob 3 920 000 so‘m bo‘ladi.</li><li>3 000 000 so‘m to‘lov kiriting. Qarz 920 000 so‘m qoladi.</li></ol>

@@ -1,10 +1,26 @@
-# BirIz AI · MVP 5.0
+# BirIz AI · 6.0
 
 [GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
 
-Meva ulgurji savdosi uchun brauzerda ishlaydigan o‘zbekcha prototip. Xomashyo partiyasi, xaridor talabi, sifat namunasi, qaytim va to‘lovlar o‘zaro bog‘langan. Demo namunaviy ma’lumotlardan boshlanadi. Bu yerda haqiqiy pul o‘tkazmalari bajarilmaydi.
+BirIz AI meva ulgurji savdosi uchun o‘zbekcha ilova. Sotuvchi partiya kiritadi, xaridor so‘roviga mos taklif tuzadi va jo‘natishdan keyin to‘lovni qayd etadi. SavdoPilot matnni qurilmada lug‘at va qoidalar yordamida ajratadi. Ilova haqiqiy pul o‘tkazmaydi.
 
-## Uchta yangi bo‘lim
+## Birinchi savdo
+
+1. **Ishni boshlash** orqali shaxsiy omborga o‘ting. Masalan, 500 kg Gala olmasini 8 000 so‘mdan kiriting. Partiya qiymati 4 000 000 so‘m bo‘ladi.
+2. **Katalog yaratish** tugmasini bosing. Navlar, xaridorga ko‘rsatiladigan eng yuqori vazn, diametr, ixtiyoriy savdo nomi va amal muddatini tanlang. Havolani ko‘rib chiqing va ulashing.
+3. Xaridor havolani hisob ochmasdan ko‘radi. 80 kg tanlasa, 640 000 so‘m hisoblanadi. Javobni sotuvchiga o‘zi yuboradi. Havola narxlar nusxasi bo‘lib, zaxira band qilmaydi. U eski yoki tahrirlangan bo‘lishi mumkin. Savdoni tasdiqlashdan oldin qoldiq va narxni qayta tekshiring.
+4. Xaridordan kelgan matnni **SavdoPilot**ga kiriting, taklifni tekshirib saqlang. Jo‘natishni tasdiqlangach, qoldiq 420 kg bo‘ladi. 480 000 so‘m to‘lov qayd etilsa, qarz 160 000 so‘m bo‘ladi.
+
+Havolaga sotuvchi kiritgan savdo nomi, nav, narx, miqdor, diametr, muddat va taklif turi kiradi. Xaridor ismi, izohlar, suratlar va to‘lovlar kiritilmaydi. Havoladagi ma’lumot shifrlanmagan, uni olgan kishi o‘qiy oladi. Muddat tugashi ma’lumotni o‘chirmaydi.
+
+## Ma’lumotni saqlash
+
+- GitHub Pages va bir faylli nusxa yozuvlarni shu brauzerning IndexedDB bazasida saqlaydi. **Sozlamalar** orqali JSON zaxira nusxasi olish mumkin.
+- Alohida serverli nusxada **Mening omborim** yozuvlari va saqlangan suratlar hisobga bog‘langan D1 bazasiga yoziladi. Demo brauzerda qoladi. Boshqa qurilmada shu hisobga kiring va **Yangilash** tugmasini bosing. Ikki qurilmada o‘zgarish bo‘lsa, eskirgan nusxani yozish rad etiladi. Oxirgi ma’lumotni ko‘rib, amalingizni qaytadan bajaring.
+- Serverli ombor har safar bir butun yoziladi. Hozirgi chegara 8 MiB, 1 500 partiya, 5 000 buyurtma va 30 000 tarix yozuvi. Ko‘p suratlar joyni tezroq to‘ldiradi. Serverda saqlash internet talab qiladi.
+- Serverli nusxani yangilash uchun DB bog‘lanmasi, ishonchli kirish tekshiruvi va app/chatgpt-auth.ts mavjud bo‘lgan Vinext loyihasida backend/0000_store.sql migratsiyasini qo‘llang. Ushbu ombor ildizidan python3 backend/sync.py /path/to/checkout buyrug‘ini bajaring va o‘sha loyihani yig‘ing. Foydalanuvchi identifikatori faqat ishonchli server vositachisidan olinishi kerak. Mijoz yuborgan identifikatorni autentifikatsiya sifatida ishlatmang.
+
+## Bog‘, vitrina va hikoya
 
 - [Bog‘ xaritasi](https://javohirbek12122-svg.github.io/biriz-ai/#bog) qoldiqli partiyalarni uchtadan ko‘rsatadi. Tasvir shartli, joylashuv GPS orqali o‘lchanmaydi. **Qoldiq**, **Saralash** va **Suv sarfi** orasidan qatlam tanlang. Belgini bosib saralashni boshlang va tugagach qayd eting. Holat va ishlar tarixi brauzerda saqlanadi. Bu qayd namuna, qoldiq yoki jo‘natish tasdig‘ini o‘zgartirmaydi.
 - [Meva vitrinasi](https://javohirbek12122-svg.github.io/biriz-ai/#vitrina) va 3D sayrdagi rasta bir sahifa ichida umumiy savatdan foydalanadi. **To‘rt nav** tugmasi Gala, Golden, Granny Smith va Fuji navlaridan bittadan 20 kg quti qo‘shadi. Yangi demo omborida jami 80 kg va 680 000 so‘m. Narx keyingi quti yoki to‘plam uchun joriy partiyalardan hisoblanadi. Quti yetmasa to‘plam qo‘shilmaydi. Savat sahifa yangilanganda bo‘shaydi.
@@ -61,9 +77,9 @@ Demo rejimida **#BZ-1018** taklifini tanlang. A17 partiyasida 20 namunadan 17 ta
 ## Ma’lumotlar bazasi
 
 - **IndexedDB** bazasi `biriz-ai-v1`, obyektlar ombori `workspaces`. Har bir rejimga alohida hujjat ajratiladi. O‘zgarishlar bitta tranzaksiyada versiya tekshiruvi bilan yoziladi. Brauzer bazani ocholmasa, sahifa vaqtincha xotira haqida ogohlantiradi.
-- Demo va shaxsiy ombor bo‘lingan. Qurilmalar, brauzer profillari va domenlar o‘rtasida avtomatik sinxronlash yo‘q. Surat va kirimlar serverga yuborilmaydi. Sayt ochilganda statik kod va shriftlar GitHub Pages’dan olinadi.
+- GitHub Pages’da demo va shaxsiy ombor bo‘lingan. Qurilmalar, brauzer profillari va domenlar o‘rtasida avtomatik sinxronlash yo‘q. Surat va kirimlar serverga yuborilmaydi. Sayt ochilganda statik kod va shriftlar GitHub Pages’dan olinadi.
 - V1 nusxasidan ko‘chirish uchun oldingi ilovada **Sozlamalar → Zaxira yuklash**ni tanlang. Yangi nusxada mos rejimni tanlab **Sozlamalar → Zaxiradan tiklash** orqali faylni oching. Tiklash joriy rejim yozuvlarini almashtiradi. Avval ularni saqlang.
-- Umumiy qurilmada, ommaviy demoda va boshqa loyihalar bilan bir domenni ishlatadigan sahifada maxfiy ma’lumotlarni saqlamang. Foydalanuvchi autentifikatsiyasi va server bazasi ulanmagan. Brauzer ma’lumotlari tozalansa, lokal yozuvlar o‘chadi.
+- Umumiy qurilmada, ommaviy demoda va boshqa loyihalar bilan bir domenni ishlatadigan sahifada maxfiy ma’lumotlarni saqlamang. Ommaviy GitHub Pages nusxasida autentifikatsiya va server bazasi yo‘q. Brauzer ma’lumotlari tozalansa, lokal yozuvlar o‘chadi.
 - Git’ga haqiqiy mijoz yozuvlari, kalitlar yoki zaxiralarni qo‘shmang. GitHub Pages faqat namoyish uchun.
 
 ## Mahalliy ishga tushirish
@@ -76,7 +92,7 @@ cd biriz-ai
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Bir faylli oflayn nusxani yaratish va testlarni bajarish uchun Python 3 va Node.js 20+ yetarli.
+Bir faylli oflayn nusxani yaratish va testlarni bajarish uchun Python 3 va Node.js 22.13+ yetarli.
 
 ```sh
 python build.py
@@ -86,6 +102,8 @@ node engine.test.cjs
 node market.test.cjs
 node brief.test.cjs
 node journey.test.cjs
+node seller.test.cjs
+node backend/test.mjs
 ```
 
 Natija `dist/index.html` ichida. Hisoblar butun so‘mda, vazn grammlarda. `src/model.js` biznes qoidalarini, `src/storage.js` IndexedDB yozuvlarini, `src/detect.js` tasvir tahlilini, `src/vision.js` sanash oynasini boshqaradi. Yangi sahifa va navigatsiya `src/site.js`, so‘rov tasnifi va partiya taqsimoti `src/engine.js`, narx muharriri `src/pilot.js`, qolgan vositalar `src/modules.js` ichida. So‘rov tahlili va keyingi xabarlar `src/brief.js`, yordamchi ekrani `src/desk.js` va `src/desk.css` ichida. Kamera va yoritishni `src/scene.js`, sayr boshqaruvi va savatni `src/market.js`, ko‘rinishni `src/market.css` boshqaradi. Xarita, vitrina va hikoya uchun kodlar `src/journey.js`, `src/journey.css` va `src/crate.js` ichida. Inter, Archivo va Figtree litsenziyalari `src/OFL.txt`, `src/archivo-OFL.txt` va `src/figtree-OFL.txt` ichida.
