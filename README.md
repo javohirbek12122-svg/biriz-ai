@@ -1,8 +1,14 @@
-# BirIz AI · MVP 4.0
+# BirIz AI · MVP 5.0
 
 [GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
 
 Meva ulgurji savdosi uchun brauzerda ishlaydigan o‘zbekcha prototip. Xomashyo partiyasi, xaridor talabi, sifat namunasi, qaytim va to‘lovlar o‘zaro bog‘langan. Demo namunaviy ma’lumotlardan boshlanadi. Bu yerda haqiqiy pul o‘tkazmalari bajarilmaydi.
+
+## Uchta yangi bo‘lim
+
+- [Bog‘ xaritasi](https://javohirbek12122-svg.github.io/biriz-ai/#bog) qoldiqli partiyalarni uchtadan ko‘rsatadi. Tasvir shartli, joylashuv GPS orqali o‘lchanmaydi. **Qoldiq**, **Saralash** va **Suv sarfi** orasidan qatlam tanlang. Belgini bosib saralashni boshlang va tugagach qayd eting. Holat va ishlar tarixi brauzerda saqlanadi. Bu qayd namuna, qoldiq yoki jo‘natish tasdig‘ini o‘zgartirmaydi.
+- [Meva vitrinasi](https://javohirbek12122-svg.github.io/biriz-ai/#vitrina) va 3D sayrdagi rasta bir sahifa ichida umumiy savatdan foydalanadi. **To‘rt nav** tugmasi Gala, Golden, Granny Smith va Fuji navlaridan bittadan 20 kg quti qo‘shadi. Yangi demo omborida jami 80 kg va 680 000 so‘m. Narx keyingi quti yoki to‘plam uchun joriy partiyalardan hisoblanadi. Quti yetmasa to‘plam qo‘shilmaydi. Savat sahifa yangilanganda bo‘shaydi.
+- [Bog‘dan xaridorgacha](https://javohirbek12122-svg.github.io/biriz-ai/#hikoya) A17 partiyasining namunaviy savdosini besh bosqichda tushuntiradi. Ekranni suring yoki yo‘nalish tugmalarini bosing. Hikoya ombordagi yozuvlarni o‘zgartirmaydi. Animatsiya brauzerda chiziladi va qurilmaning harakatni kamaytirish sozlamasiga moslashadi.
 
 ## SavdoPilot
 
@@ -79,8 +85,9 @@ node vision.test.cjs
 node engine.test.cjs
 node market.test.cjs
 node brief.test.cjs
+node journey.test.cjs
 ```
 
-Natija `dist/index.html` ichida. Hisoblar butun so‘mda, vazn grammlarda. `src/model.js` biznes qoidalarini, `src/storage.js` IndexedDB yozuvlarini, `src/detect.js` tasvir tahlilini, `src/vision.js` sanash oynasini boshqaradi. Yangi sahifa va navigatsiya `src/site.js`, so‘rov tasnifi va partiya taqsimoti `src/engine.js`, narx muharriri `src/pilot.js`, qolgan vositalar `src/modules.js` ichida. So‘rov tahlili va keyingi xabarlar `src/brief.js`, yordamchi ekrani `src/desk.js` va `src/desk.css` ichida. Kamera va yoritishni `src/scene.js`, sayr boshqaruvi va savatni `src/market.js`, ko‘rinishni `src/market.css` boshqaradi. Inter, Archivo va Figtree litsenziyalari `src/OFL.txt`, `src/archivo-OFL.txt` va `src/figtree-OFL.txt` ichida.
+Natija `dist/index.html` ichida. Hisoblar butun so‘mda, vazn grammlarda. `src/model.js` biznes qoidalarini, `src/storage.js` IndexedDB yozuvlarini, `src/detect.js` tasvir tahlilini, `src/vision.js` sanash oynasini boshqaradi. Yangi sahifa va navigatsiya `src/site.js`, so‘rov tasnifi va partiya taqsimoti `src/engine.js`, narx muharriri `src/pilot.js`, qolgan vositalar `src/modules.js` ichida. So‘rov tahlili va keyingi xabarlar `src/brief.js`, yordamchi ekrani `src/desk.js` va `src/desk.css` ichida. Kamera va yoritishni `src/scene.js`, sayr boshqaruvi va savatni `src/market.js`, ko‘rinishni `src/market.css` boshqaradi. Xarita, vitrina va hikoya uchun kodlar `src/journey.js`, `src/journey.css` va `src/crate.js` ichida. Inter, Archivo va Figtree litsenziyalari `src/OFL.txt`, `src/archivo-OFL.txt` va `src/figtree-OFL.txt` ichida.
 
 GitHub Pages `main` shoxining ildizidan avtomatik nashr qiladi. Testlardan so‘ng o‘zgargan manba fayllarini commit qilib, `git push origin main` bilan jo‘nating.

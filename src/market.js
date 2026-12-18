@@ -45,6 +45,14 @@ function basketDrafts(d,cart,mm,buyer){
  requireOk(!summary.short&&summary.rows.length,'Savat miqdorini tekshiring.')
  return summary.rows.flatMap(({params,count})=>makeDrafts(d,params,buyer,'Meva markazi · '+count+' quti × 20 kg'))
 }
+// The vitrine and 3D fruit stand share one cart. A collection adds all
+// varieties in a single operation only if each one is available.
+function shelfQuote(d,cart,index){
+ requireOk(Number.isInteger(index)&&index>=0&&index<=marketApples.length)
+ const next=cart.map((count,i)=>count+Number(i===index||index===marketApples.length))
+ const after=basketSummary(d,next),before=basketSummary(d,cart)
+ return {next,short:after.short,price:after.short?null:after.total-before.total}
+}
 const market=(()=>{
  const root=$('market'),spots=$('spots'),card=$('spotCard'),basket=$('basket'),switches=$('marketSwitches')
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -116,7 +124,7 @@ const market=(()=>{
   if(open!==-1)spots.children[open]?.setAttribute('aria-expanded','false')
   open=-1;card.hidden=true;clearTimeout(resetMessage)
  }
- function closeBasket(){basket.hidden=true;$('openBasket').setAttribute('aria-expanded','false')}
+ function closeBasket(){basket.hidden=true;$('jBag')?.setAttribute('aria-expanded','false');$('openBasket').setAttribute('aria-expanded','false')}
  function closeLayers(){closeSpot();closeBasket()}
  function placeSpot(){
   if(open<0||!spots.children[open])return
@@ -185,11 +193,12 @@ const market=(()=>{
  function counter(pop=false){
   const badge=$('boxCount')
   badge.textContent=sum(cart,n=>n)
+  root.dispatchEvent(new Event('cartchange'))
   if(pop){badge.classList.remove('bounce');void badge.offsetWidth;badge.classList.add('bounce')}
  }
  function addBox(index,diff){
   const count=cart[index]+diff
-  if(count<0||diff>0&&(off[3]||marketQuote(db,index,count).plan.need))return false
+  if(count<0||diff>0&&((active&&off[3])||marketQuote(db,index,count).plan.need))return false
   cart[index]=count;counter(diff>0)
   if(!basket.hidden)openBasket()
   return true
@@ -197,17 +206,21 @@ const market=(()=>{
  function openBasket(){
   closeSpot()
   const {rows,totalBoxes,total,short}=basketSummary(db,cart)
-  basket.hidden=false;$('openBasket').setAttribute('aria-expanded','true')
+  basket.hidden=false;$('jBag')?.setAttribute('aria-expanded','true');$('openBasket').setAttribute('aria-expanded','true')
   basket.innerHTML=closeIcon()+(rows.length?`<h2>Savatim</h2><p class="cart-mode">${mode==='demo'?'Demo ombori':'Mening omborim'} · 1 quti = 20 kg</p>
    ${rows.map(({index,plan,count})=>`<div class="item"><span>${marketApples[index][0]}</span><div class="quantity">
     <button aria-label="${marketApples[index][0]} kamaytirish" data-minus="${index}">−</button>${count}
-    <button aria-label="${marketApples[index][0]} ko‘paytirish" data-plus="${index}" ${off[3]||marketQuote(db,index,count+1).plan.need?'disabled':''}>+</button></div>
+    <button aria-label="${marketApples[index][0]} ko‘paytirish" data-plus="${index}" ${(active&&off[3])||marketQuote(db,index,count+1).plan.need?'disabled':''}>+</button></div>
     <b>${plan.need?'Yetmaydi':fmt(plan.total)}</b></div>`).join('')}
     <div class="total"><span>${kg(totalBoxes*boxWeight)}</span><span>${short?'Qoldiq yetmaydi':money(total)}</span></div>
-    <button class="market-btn" id="prepareOffer" ${short||off[3]?'disabled':''}>${off[3]?'Rasta yopiq':'Taklif tayyorlash'} ${icon('arrow',18)}</button>
+    <button class="market-btn" id="prepareOffer" ${short||(active&&off[3])?'disabled':''}>${active&&off[3]?'Rasta yopiq':'Taklif tayyorlash'} ${icon('arrow',18)}</button>
     <button class="more-shop" id="goShop">Meva tanlash</button>`:
    `<h2>Savat bo‘sh</h2><p>Rastaga o‘ting. Meva ustidagi nuqtani bosing va olmani qutisi bilan savatga qo‘shing.</p><button id="goShop" class="market-btn">Rastaga o‘tish ${icon('arrow',18)}</button>`)
-  $('goShop').onclick=()=>stepTo(3)
+  if(!active&&!rows.length){
+   basket.querySelector('p').textContent='Vitrinadan navni tanlang va savatga qo‘shing.'
+   $('goShop').textContent='Vitrinaga qaytish'
+  }
+  $('goShop').onclick=()=>active?stepTo(3):closeBasket()
   if($('prepareOffer'))$('prepareOffer').onclick=checkout
   basket.querySelector('.market-close').onclick=closeBasket
   for(const b of basket.querySelectorAll('[data-minus],[data-plus]'))b.onclick=()=>addBox(+(b.dataset.plus??b.dataset.minus),b.hasAttribute('data-plus')?1:-1)
@@ -410,10 +423,19 @@ const market=(()=>{
   canvas.addEventListener('pointerup',release)
   canvas.addEventListener('pointercancel',release)
  }
+ function prepareCart(){
+  if(mode!==cartMode){cartMode=mode;cart.fill(0);counter()}
+ }
+ function collect(index){
+  const {next,short}=shelfQuote(db,cart,index)
+  if(short)return false
+  cart=next;counter(true)
+  return true
+ }
  async function start(target){
   active=true
   document.body.classList.add('exploring')
-  if(mode!==cartMode){cartMode=mode;cart.fill(0);counter()}
+  prepareCart()
   if(!renderer){
    renderer=marketRenderer($('marketScene'),request)
    listen(renderer.canvas)
@@ -442,5 +464,5 @@ const market=(()=>{
   document.body.classList.remove('exploring')
   closeLayers()
  }
- return {start,leave,basket:openBasket}
+ return {start,leave,basket:openBasket,closeBasket,prepareCart,collect,contents:()=>cart.slice()}
 })()

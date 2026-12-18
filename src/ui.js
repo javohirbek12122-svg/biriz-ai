@@ -8,7 +8,7 @@ function fail(s){if(dlg.open&&$('fail')){$('fail').textContent=s;$('fail').scrol
 function menu(on){document.body.classList.toggle('open',on)}
 function go(p,f='',push=true,focus=false){
  if(!db)return ready.then(()=>go(p,f,push,focus))
- desk.leave();market.leave()
+ desk.leave();journey.leave();market.leave()
  const url=focus?'#sanash':'#ish/'+p
  if(push&&location.hash!==url)history.pushState(null,'',url)
  document.body.classList.remove('front')

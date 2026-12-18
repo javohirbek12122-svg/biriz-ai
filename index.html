@@ -4,10 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf8ee"><title>BirIz AI — Meva savdosi uchun AI yordamchi</title>
 <meta name="description" content="BirIz AI orqali olmani sanang, partiyani xaridor talabiga solishtiring, narx taklifi tuzing va to‘lovlarni kuzating.">
-<link rel="stylesheet" href="src/style.css?v=4.0.0">
-<link rel="stylesheet" href="src/site.css?v=4.0.0">
-<link rel="stylesheet" href="src/market.css?v=4.0.0">
-<link rel="stylesheet" href="src/desk.css?v=4.0.0">
+<link rel="stylesheet" href="src/style.css?v=5.0.0">
+<link rel="stylesheet" href="src/site.css?v=5.0.0">
+<link rel="stylesheet" href="src/market.css?v=5.0.0">
+<link rel="stylesheet" href="src/desk.css?v=5.0.0">
+<link rel="stylesheet" href="src/journey.css?v=5.0.0">
 </head>
 <body class="front">
 <div id="market" role="main" aria-label="BirIz AI meva markazi">
@@ -37,6 +38,7 @@
  <div id="basket" hidden></div>
  <div id="marketLoader" role="status"><span>BirIz AI</span></div>
 </div>
+<div id="journey" hidden role="main" tabindex="-1"></div>
 <div id="landing">
  <div id="bosh">
   <div class="wrap mast" role="navigation" aria-label="Sayt menyusi">
@@ -47,7 +49,8 @@
      <button id="selector" aria-expanded="false" aria-controls="toolsMenu" onclick="toggleTools()">Vositalar <span data-icon="down"></span></button>
      <div id="toolsMenu" hidden></div>
     </div>
-    <a href="#sayr">3D sayr</a><a href="#jarayon">BirIz Vision</a>
+    <a href="#sayr">3D sayr</a><a href="#manzillar">Yangi bo‘limlar</a>
+    <a class="phone-place" href="#bog">Bog‘ xaritasi</a><a class="phone-place" href="#vitrina">Meva vitrinasi</a><a class="phone-place" href="#hikoya">Bog‘dan xaridorgacha</a>
    </div>
    <button id="deskMode" onclick="workspace()" aria-label="Omborni tanlash"><i></i><span>Demo ombori</span><span data-icon="down"></span></button>
    <button class="app-link" onclick="go('home')" aria-label="Ish maydoni">Ish maydoni <span data-icon="arrow"></span><span data-icon="grid"></span></button>
@@ -73,6 +76,11 @@
    </div>
   </div>
   <div class="wrap" id="deskResults" hidden></div>
+ </div>
+ <div class="wrap" id="manzillar" role="navigation" aria-label="BirIz bo‘limlari">
+  <a class="j-map" href="#bog"><span>Ombor va hosil</span><strong>Bog‘ xaritasi</strong><i data-icon="arrow"></i></a>
+  <a class="j-shelf" href="#vitrina"><span>Navlar va narxlar</span><strong>Meva vitrinasi</strong><i data-icon="arrow"></i></a>
+  <a class="j-story" href="#hikoya"><span>5 bosqichli hikoya</span><strong>Bog‘dan xaridorgacha</strong><i data-icon="arrow"></i></a>
  </div>
  <div class="wrap ecosystem" id="ekotizim">
   <div class="site-head"><h2>Savdo vositalari</h2><button id="allTools" aria-expanded="false" aria-controls="products">Barchasi <span data-icon="down"></span></button></div>
@@ -123,19 +131,21 @@
 <dialog id="popup" aria-labelledby="popTitle"></dialog>
 <div id="toast" role="status"></div>
 <div id="print"></div>
-<script src="src/model.js?v=4.0.0"></script>
-<script src="src/art.js?v=4.0.0"></script>
-<script src="src/ui.js?v=4.0.0"></script>
-<script src="src/storage.js?v=4.0.0"></script>
-<script src="src/detect.js?v=4.0.0"></script>
-<script src="src/vision.js?v=4.0.0"></script>
-<script src="src/engine.js?v=4.0.0"></script>
-<script src="src/brief.js?v=4.0.0"></script>
-<script src="src/site.js?v=4.0.0"></script>
-<script src="src/pilot.js?v=4.0.0"></script>
-<script src="src/modules.js?v=4.0.0"></script>
-<script src="src/scene.js?v=4.0.0"></script>
-<script src="src/market.js?v=4.0.0"></script>
-<script src="src/desk.js?v=4.0.0"></script>
-<script src="src/forms.js?v=4.0.0"></script>
+<script src="src/model.js?v=5.0.0"></script>
+<script src="src/art.js?v=5.0.0"></script>
+<script src="src/ui.js?v=5.0.0"></script>
+<script src="src/storage.js?v=5.0.0"></script>
+<script src="src/detect.js?v=5.0.0"></script>
+<script src="src/vision.js?v=5.0.0"></script>
+<script src="src/engine.js?v=5.0.0"></script>
+<script src="src/brief.js?v=5.0.0"></script>
+<script src="src/site.js?v=5.0.0"></script>
+<script src="src/pilot.js?v=5.0.0"></script>
+<script src="src/modules.js?v=5.0.0"></script>
+<script src="src/scene.js?v=5.0.0"></script>
+<script src="src/market.js?v=5.0.0"></script>
+<script src="src/desk.js?v=5.0.0"></script>
+<script src="src/crate.js?v=5.0.0"></script>
+<script src="src/journey.js?v=5.0.0"></script>
+<script src="src/forms.js?v=5.0.0"></script>
 </body></html>

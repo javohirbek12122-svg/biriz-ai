@@ -1,3 +1,4 @@
+:root{--j-tree:url(../assets/gala.webp)}
 body.front .work,body.front #nav,body:not(.front) #landing,body.front #shade{display:none}
 #landing{--lime:#c0fa79;--deep:#092b1c;--mast:clamp(80px,6.5vw,100px);background:white;color:#10271c;line-height:1.5}
 #landing a{color:inherit;text-decoration:none}
@@ -7,7 +8,7 @@ body.front .work,body.front #nav,body:not(.front) #landing,body.front #shade{dis
 .orchard{isolation:isolate;position:relative;overflow:hidden;color:white;background:#092412;height:clamp(600px,47.5vw,840px)}
 .orchard>.wrap{pointer-events:none}
 .orchard .mast,.orchard .pitch{pointer-events:auto}
-.orchard-photo{position:absolute;top:0;left:71.4%;transform:translateX(-70.6%);height:100%;aspect-ratio:1880/836;z-index:-2;background:url(../assets/gala.webp) 50% 50%/100% 100%}
+.orchard-photo{position:absolute;top:0;left:71.4%;transform:translateX(-70.6%);height:100%;aspect-ratio:1880/836;z-index:-2;background:var(--j-tree) 50% 50%/100% 100%}
 .orchard-photo:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#092412,transparent 15%,transparent 94%,#092412)}
 .orchard:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#021b10bf,#031f1396 39%,#041c0c00 62%),linear-gradient(180deg,#031a1091,transparent 25%,transparent 78%,#03190940)}
 .mast,.site-nav,.mast button,.wordmark,.app-link,.hero-actions,.cta,.overline,.site-head,.rail-arrows,.text-action,.ask-title,footer .wrap{display:flex;align-items:center}

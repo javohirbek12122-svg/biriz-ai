@@ -58,7 +58,7 @@ function openTool(k){
 function route(){
  if(!db)return
  const hash=location.hash.slice(1)
- desk.leave()
+ desk.leave();journey.leave()
  const wantMarket=hash==='sayr'||/^sayr\/[2-6]$/.test(hash)
  if(!wantMarket)market.leave()
  if(hash==='sanash')return go('vision','',false,true)
@@ -69,10 +69,11 @@ function route(){
  document.body.classList.add('front')
  page='home'
  if(wantMarket)return market.start(hash.includes('/')?Number(hash.split('/')[1]):undefined)
+ if(['bog','vitrina','hikoya'].includes(hash))return journey.open(hash)
  desk.show(hash)
  if(hash==='natija')return
  if(hash==='ekotizim')desk.expand(true)
- if(['bosh','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
+ if(['bosh','manzillar','ekotizim','jarayon','savollar','sohalar'].includes(hash))$(hash).scrollIntoView()
  else window.scrollTo(0,0)
 }
 function toSite(id='bosh'){
