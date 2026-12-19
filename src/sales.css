@@ -130,3 +130,13 @@
 #landing .try-row button[data-sample="3"]:hover{background:#086443}
 @media(max-width:1000px){#landing .try-row{gap:7px}#landing .try-row button{padding-inline:12px}}
 @media(max-width:560px){#landing .try-row{display:grid;grid-template-columns:1fr 1fr}#landing .try-row button{padding:6px;font-size:14px;min-height:44px}#landing .hero-row{flex-wrap:nowrap}}
+
+.refresh-line{display:flex;align-items:center;gap:9px;font-size:15px;color:#296143;line-height:1.5}
+.refresh-line:before{content:'';background:#238658;box-shadow:0 0 0 4px #239d6820;border-radius:50%;width:8px;height:8px;flex:none}
+.refresh-line.issue{color:#88411c}.refresh-line.issue:before{background:#ba641f;box-shadow:0 0 0 4px #ffa93729}
+#mailWatch{margin:6px 24px 2px}
+#mailWatch:empty{display:none}
+#receiptWatch{padding:12px 15px;border-radius:12px;background:#f0f6ed}
+#receiptWatch.issue{background:#fff6e9}
+.insight{white-space:normal}
+@media(max-width:450px){#mailWatch{margin-inline:16px}}

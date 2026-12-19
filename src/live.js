@@ -54,13 +54,14 @@ async function publicPage(){
  }
 }
 function showReceipt(target,data){
- target.innerHTML=`<div class="shop-title"><div>So‘rov · ${time(data.created)}</div><h1>${data.state==='new'?'So‘rov yuborildi':states[data.state]}</h1></div>
+ target.innerHTML=`<div class="shop-title" aria-live="polite"><div>So‘rov · ${time(data.created)}</div><h1>${data.state==='new'?'So‘rov yuborildi':states[data.state]}</h1></div>
  <section class="shop-bill live-paper"><div class="cap"><h2>So‘rov holati</h2>${liveLabel(data.state)}</div>
  <p>${data.state==='new'?'Sotuvchi javob berganida shu yerda ko‘rasiz.':data.state==='accepted'?'Sotuvchi so‘rovni qabul qildi. Jo‘natish va to‘lovni alohida kelishib oling.':'Sotuvchi hozir bu so‘rovni bajara olmaydi.'}</p>
  ${data.reply?`<blockquote><b>Sotuvchidan</b><p>${esc(data.reply)}</p></blockquote>`:''}
  ${data.items.map(r=>`<div class="receipt-line"><span>${esc(r.fruit)} · ${kg(r.g)}</span><strong>${money(cost(r.g,r.price))}</strong></div>`).join('')}
  <div class="shop-total"><span>Jami</span><b>${money(liveTotal(data.items))}</b></div>
  <p>Javobni 30 kun davomida shu havola orqali tekshiring. Havolani boshqalarga bermang.</p>
+ ${data.state==='new'?'<div id="receiptWatch" class="refresh-line">Sahifa ochiq turganda javob har 30 soniyada tekshiriladi.</div>':'<small>Javob berilgan vaqt · '+time(data.handled)+'</small>'}
  <input id="receiptUrl" aria-label="Shaxsiy holat havolasi" readonly value="${esc(location.href)}" onclick="this.select()">
  <div class="actions">${button('Havolani nusxalash',"copySheet($('receiptUrl'),$('copyNote'))",'copy','primary')}${button('Yangilash','publicPage()','history','outline')}</div>
  <p id="copyNote" role="status"></p></section>`
@@ -92,7 +93,8 @@ function renderCatalogue(target,data,code){
  }
  inputs.forEach(el=>el.oninput=refresh)
  refresh()
- let receipt=crypto.randomUUID(),busy=false
+ const receipt=crypto.randomUUID()
+ let busy=false
  f.onsubmit=async e=>{
   e.preventDefault()
   if(busy)return

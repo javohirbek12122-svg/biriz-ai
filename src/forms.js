@@ -177,7 +177,7 @@ function settings(){
  <h3>Ma’lumotlar</h3><p class="muted">Hozir ${mode==='demo'?'demo rejimi':'shaxsiy ombor'} ochiq. ${inCloud()?'Yozuvlar hisobingizga bog‘langan bulutli omborda saqlanadi. Boshqa qurilmada ham shu hisob bilan kiring.':'Ma’lumot shu brauzerda turadi. Qurilmani almashtirishdan oldin zaxira oling.'}</p>
  <div class="tools actions">${button('Rejimni tanlash','workspace()','switch','outline')}${button('Zaxira yuklash','backup()','download','outline')}</div>
  <label>Zaxiradan tiklash<input type="file" accept=".json" onchange="restore(this.files[0])"></label>
- <p class="muted">Faqat o‘zingiz saqlagan BirIz JSON faylini tanlang. ${inCloud()?'Katalog havolalari va kelgan so‘rovlar zaxiraga kirmaydi. Ular tiklashda almashtirilmaydi.':''}</p>${mode==='demo'?button('Demoni qayta boshlash','resetDemo()','','subtle'):''}<p class="muted">BirIz AI · 7.0 · ${locationName()}</p>${hosted?'<a class="link" href="/signout-with-chatgpt?return_to=%2F" target="_top">Hisobdan chiqish</a>':''}<p></p>`)
+ <p class="muted">Faqat o‘zingiz saqlagan BirIz JSON faylini tanlang. ${inCloud()?'Katalog havolalari va kelgan so‘rovlar zaxiraga kirmaydi. Ular tiklashda almashtirilmaydi.':''}</p>${mode==='demo'?button('Demoni qayta boshlash','resetDemo()','','subtle'):''}<p class="muted">BirIz AI · 7.1 · ${locationName()}</p>${hosted?'<a class="link" href="/signout-with-chatgpt?return_to=%2F" target="_top">Hisobdan chiqish</a>':''}<p></p>`)
  $('company').onsubmit=async e=>{e.preventDefault();let n=e.target.elements.company.value.trim();save(d=>{d.company=n;record(d,'Korxona nomi yangilandi',n)},'Nom saqlandi')}
 }
 function backup(){download('BirIz-'+mode+'-'+day()+'.json',bad?corruptCopy:JSON.stringify(db))}

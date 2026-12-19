@@ -1,4 +1,4 @@
-# BirIz AI · 7.0
+# BirIz AI · 7.1
 
 [Onlayn sayt](https://biriz-savdo.javohir-javo-1585.chatgpt.site) · [GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
 
@@ -12,7 +12,7 @@ BirIz AI meva ulgurji savdosi uchun o‘zbekcha ilova. Sotuvchi partiya kiritadi
 4. Sotuvchi **Ish maydoni → So‘rovlar** oynasida vazn, narx, xaridor izohi va namuna mosligini tekshiradi. **Taklif yaratish** orqali qabul qiladi yoki rad etadi. Javobni xaridor o‘z havolasidan tekshiradi. Havola egasi izohingizni ko‘ra oladi. Unga maxfiy ma’lumot yozmang.
 5. Taklif mahsulotni band qilmaydi. **Buyurtmalar** orqali jo‘natishni alohida tasdiqlang. Misolda qoldiq 420 kg bo‘ladi. 480 000 so‘m to‘lov qayd etilsa, qarz 160 000 so‘m bo‘ladi.
 
-Faol katalogni **So‘rovlar → Havolalar** bo‘limida yopish mumkin. Qabul qilingan va rad etilgan so‘rovlar **Ko‘rilgan** sahifasida. Bosh sahifa yangi so‘rovlar sonini ochiq turganda har daqiqada tekshiradi. Yangi ma’lumotni darhol olish uchun **Yangilash**ni tanlang.
+Faol katalogni **So‘rovlar → Havolalar** bo‘limida yopish mumkin. Qabul qilingan va rad etilgan so‘rovlar **Ko‘rilgan** sahifasida. Onlayn saytda sotuvchining ish maydoni va xaridorning javob sahifasi ochiq turganda har 30 soniyada yangiliklar tekshiriladi. Brauzerdagi sahifa yashirilsa yoki sotuvchi javob yozayotgan bo‘lsa, fon tekshiruvi to‘xtaydi. Boshqa qurilmada ombor o‘zgarganida tugma orqali yangilang. Yangi ma’lumotni darhol olish uchun **Yangilash**ni tanlang.
 
 So‘rovlar va ularning javoblari 30 kun ko‘rinadi. Eski so‘rovlar sotuvchi ro‘yxatni qayta ochganda tozalanadi. Taklifga aylangan buyurtma yozuvi va xaridor nomi omborda qoladi. Havolalar va so‘rovlar JSON zaxirasiga kirmaydi. Bitta katalogda 12 tagacha nav, 1, 3 yoki 7 kunlik muddat, daqiqasiga 10 ta va jami 100 ta so‘rov chegarasi bor. Sotuvchining 30 kunlik chegarasi 100 ta katalog va 1 000 ta so‘rov.
 
@@ -115,6 +115,7 @@ node brief.test.cjs
 node journey.test.cjs
 node seller.test.cjs
 node conversation.test.cjs
+node watch.test.cjs
 node backend/test.mjs
 ```
 

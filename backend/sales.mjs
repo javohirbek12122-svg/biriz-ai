@@ -105,8 +105,12 @@ export async function salesRequest(req,db,owner){
    return json(200,{closed:true})
   }
   if(p.op==='count'){
-   const {n}=await first("SELECT count(*) n FROM enquiries WHERE owner=? AND state='new' AND created>=?",account,cutoff)
-   return json(200,{n})
+   const status=await first(`SELECT count(*) total,coalesce(sum(state='new'),0) n,
+     coalesce(max(created),0) latest,coalesce(max(handled),0) handled,
+     (SELECT count(*) FROM catalogues WHERE owner=? AND closed=0 AND expires>?) links,
+     (SELECT revision FROM ledger WHERE owner=?) revision
+     FROM enquiries WHERE owner=? AND created>=?`,account,now,account,account,cutoff)
+   return json(200,{...status,checked:now})
   }
   if(p.op==='inbox'){
    await db.batch([
@@ -115,7 +119,8 @@ export async function salesRequest(req,db,owner){
    ])
    const orders=await query('SELECT id,created,client,contact,message,state,items,reply,drafts,handled FROM enquiries WHERE owner=? AND created>=? ORDER BY created DESC',account,cutoff)
    const links=await query('SELECT code,brand,expires,items FROM catalogues WHERE owner=? AND closed=0 AND expires>? ORDER BY created DESC',account,now)
-   return json(200,{orders:orders.map(r=>({...r,items:JSON.parse(r.items),drafts:JSON.parse(r.drafts)})),links:links.map(r=>({...r,items:pack(JSON.parse(r.items))}))})
+   const row=await first('SELECT revision FROM ledger WHERE owner=?',account)
+   return json(200,{revision:row?.revision||0,orders:orders.map(r=>({...r,items:JSON.parse(r.items),drafts:JSON.parse(r.drafts)})),links:links.map(r=>({...r,items:pack(JSON.parse(r.items))}))})
   }
   need(['accept','decline'].includes(p.op))
   const id=key(p.id),reply=clean(p.reply,350)

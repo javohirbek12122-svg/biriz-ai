@@ -1,7 +1,7 @@
 'use strict'
 // Export an explicit allow-list only. The fragment is a snapshot with no
 // credentials and no authority to reserve, ship, change or bill any stock.
-const buyerBase='https://javohirbek12122-svg.github.io/biriz-ai/?v=7.0.0#taklif/'
+const buyerBase='https://javohirbek12122-svg.github.io/biriz-ai/?v=7.1.0#taklif/'
 function cleanSheet(p){
  const number=(n,hi)=>Number.isSafeInteger(n)&&n>0&&n<=hi
  const name=(s,n)=>typeof s==='string'&&s.length<=n&&!/[\x00-\x1F\u202A-\u202E\u2066-\u2069]/u.test(s)

@@ -11,11 +11,13 @@ async function countRequests(){
  try{
   const {n}=await salesApi('count')
   if(!el.isConnected||owner!==accountId||!inCloud())return
-  el.textContent=n?n+' ta yangi so‘rov':'Yangi so‘rov yo‘q'
-  el.closest('.mail-banner').classList.toggle('has-mail',!!n)
+  showRequestCount(el,n)
  }catch{el.textContent='Yangilash uchun bo‘limni oching.'}
 }
-setInterval(countRequests,60000)
+function showRequestCount(el,n){
+ el.textContent=n?n+' ta yangi so‘rov':'Yangi so‘rov yo‘q'
+ el.closest('.mail-banner').classList.toggle('has-mail',!!n)
+}
 function demoInquiry(boxes=3){
  const lot=db.lots.find(l=>l.name==='Gala'&&available(db,l)>0&&l.price)||db.lots.find(l=>available(db,l)>0&&l.price)
  if(!lot)return
@@ -41,9 +43,10 @@ function inboxPage(){
  ${mode==='demo'?(hosted?button('Onlayn boshlash','launchSeller()','store','primary'):`<a class="btn primary" href="${salesHome}">Onlayn boshlash</a>`):button('Katalog yaratish','makeSheet()','plus','primary')}</div>
  <div class="mail-controls"><div id="mailTabs"></div>
  <div class="mail-search">${icon('search',18)}<input type="search" id="mailSearch" aria-label="So‘rovlarni qidirish" placeholder="Ism, nav yoki izoh" maxlength="80" value="${esc(inboxSearch)}"></div></div>
- <div role="status" id="mailNotice">So‘rovlar ochilmoqda…</div><div id="mailList"></div></section>`
+ ${inCloud()?'<div id="mailWatch" class="refresh-line"></div>':''}
+ <div role="status" id="mailNotice" >So‘rovlar ochilmoqda…</div><div id="mailList"></div></section>`
 }
-async function refreshInbox(){
+async function refreshInbox(quiet=false){
  const root=$('inboxRoot'),seq=++inboxRun,owner=accountId
  if(!root)return
  if(inboxAccount!==mode+owner){
@@ -56,12 +59,21 @@ async function refreshInbox(){
    inboxData={orders:demoMessage?[demoMessage]:[],links:[]}
   }else{
    const data=await salesApi('inbox')
-   if(!root.isConnected||seq!==inboxRun||accountId!==owner)return
+   if(!root.isConnected||seq!==inboxRun||accountId!==owner||quiet&&(dlg.open||writing||loadingStore||document.hidden))return false
    inboxData=data
+   $('mailWatch').dataset.loaded='1'
+   markChecked($('mailWatch'),data.revision)
   }
   $('mailSearch').oninput=e=>{inboxSearch=e.target.value;drawInbox()}
   drawInbox()
- }catch(e){if(root.isConnected)$('mailNotice').textContent=e.message}
+  return true
+ }catch(e){
+  if(root.isConnected&&seq===inboxRun){
+   if(quiet)checkStatus($('mailWatch'),'Ulanishni tekshiring. Ro‘yxat qayta yangilanadi.',true)
+   else $('mailNotice').textContent=e.message
+  }
+  return false
+ }
 }
 function drawInbox(){
  const {orders,links}=inboxData
