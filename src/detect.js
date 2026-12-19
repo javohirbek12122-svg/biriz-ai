@@ -1,7 +1,7 @@
 'use strict';
 // Contrast-based counter for separated fruit on a plain background.
 // No network, training assets or external inference service.
-function countApples(image,category='all',minimum=4){
+function countApples(image,category='all',minimum=4,withColor=false){
  const {width:w,height:h,data}=image
  if(w<10||h<10)return []
  const size=w*h,mask=new Uint8Array(size),dist=new Float32Array(size)
@@ -53,8 +53,9 @@ function countApples(image,category='all',minimum=4){
  }
  // Classify whole fruit only after locating it. Colour-selecting isolated
  // pixels first would turn the dark rim of a yellow apple into red fragments.
- return points.filter(({x,y,r})=>{
-  if(category==='all')return true
+ return points.filter(point=>{
+  if(category==='all'&&!withColor)return true
+  const {x,y,r}=point
   let red=0,green=0,yellow=0
   const radius=Math.floor(.72*r)
   for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
@@ -67,6 +68,7 @@ function countApples(image,category='all',minimum=4){
    else yellow++
   }
   const choice=red>yellow&&red>green?'red':green>yellow?'green':'yellow'
-  return category===choice
+  if(withColor)point.color=choice
+  return category==='all'||category===choice
  }).sort((a,b)=>a.y-b.y||a.x-b.x)
 }

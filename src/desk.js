@@ -3,23 +3,64 @@
 const desk=(()=>{
  const landing=$('landing'),host=$('deskResults')
  const samples=['1 tonna Gala va 200 kg Golden, kamida 70 mm','Omborda qancha olma bor?','Kim qarzdor?','Xaridor: 500 kg Gala va 100 kg Golden kerak, 70 mm.\nSotuvchi: Qachon olib ketasiz?\nXaridor: Goldenni 200 kg qil.\nXaridor: Eng ko‘pi 7 800 so‘m/kg.\nXaridor: Ertaga soat 10:00.']
- let sessionMode,state,previous,voice,stopTimer,expanded=false
+ let sessionMode,state,previous,expanded=false
  const act=(label,key='spark',type='')=>`<button type="button" class="desk-btn ${type}">${label} ${icon(key,19)}</button>`
+ const photos=new WeakMap(),bases=new WeakMap()
  function composer(id,follow=false){
-  return `<form id="${id}" class="composer">
-    <textarea maxlength="1200" rows="${follow?1:2}" name="note" aria-label="${follow?'Keyingi so‘rov':'Xaridor xabari'}" placeholder="${follow?'Masalan, Goldenni 350 kg qil':'Masalan, 500 kg Gala va 200 kg Golden kerak…'}"></textarea>
+  return `<form id="${id}" class="composer" autocomplete="off">
+    <textarea maxlength="1200" rows="${follow?1:2}" name="note" aria-label="${follow?'Keyingi so‘rov':'Xaridor xabari'}" placeholder="${follow?'Masalan, Goldenni 350 kg qil':'Masalan, 500 kg Gala kerak…'}"></textarea>
+    <div class="speech-slot" hidden>
+     <div>${icon('mic',17)}<b class="speech-label">Ovoz</b><button type="button" class="drop-speech" aria-label="Ovoz matnini olib tashlash">${icon('x',18)}</button></div>
+     <textarea rows="2" name="transcript" aria-label="Ovoz matni" maxlength="1200"></textarea>
+    </div>
+    <div class="photo-slot" hidden>
+     <button type="button" class="photo-preview" aria-label="Suratdagi belgilarni tahrirlash"><canvas></canvas><span></span></button>
+     <button type="button" class="drop-photo" aria-label="Suratni olib tashlash">${icon('x',18)}</button>
+    </div>
     <div class="compose-row">
-     <button type="button" class="file-button" title="TXT, SRT yoki VTT faylini ochish" aria-label="Suhbat matnini ochish">${icon('clip',21)}</button>
-     <button type="button" class="photo-button" title="BirIz Vision orqali suratdan sanash" aria-label="Suratdan sanash">${icon('camera',21)}</button>
-     <button type="button" class="mic-button" aria-label="Ovozli so‘rov" aria-pressed="false">${icon('mic',20)}<span>Ovoz</span></button>
-     <button type="submit" class="desk-btn">${follow?'Yuborish':'Tahlil qilish'} ${icon(follow?'send':'spark',19)}</button>
+     <button type="button" class="mic-button" aria-label="Ovozli so‘rov">${icon('mic',20)}<span>Ovoz</span></button>
+     <button type="button" class="photo-button" aria-label="Surat qo‘shish">${icon('camera',20)}<span>Surat</span></button>
+     <button type="button" class="file-button" title="TXT, SRT yoki VTT faylini ochish" aria-label="Suhbat matnini ochish">${icon('clip',20)}</button>
+     <button type="submit" class="desk-btn">${follow?'Yuborish':'Tahlil qilish'}</button>
     </div>
     <div class="desk-note" role="status"></div>
    </form>`
  }
+ function note(f,message){f.querySelector('.desk-note').textContent=message}
+ function display(f){
+  const pic=photos.get(f),slot=f.querySelector('.photo-slot')
+  slot.hidden=!pic
+  if(pic){
+   markPoints(slot.querySelector('canvas'),pic.canvas,pic.points)
+   slot.querySelector('span').textContent=(pic.example?'Namuna':'Surat')+' · '+pic.points.length+' dona'
+  }else slot.querySelector('canvas').width=0
+  const speech=f.querySelector('.speech-slot')
+  speech.hidden=!f.elements.transcript.value
+  const playback=speech.querySelector('audio')
+  if(playback){playback.pause();playback.remove()}
+  if(!speech.hidden&&f.querySelector('.speech-label').textContent.startsWith('Namuna · audiodan')){
+   const example=document.createElement('audio')
+   example.controls=true;example.preload='metadata';example.src=speechExample
+   speech.appendChild(example)
+  }
+  note(f,'')
+ }
+ function fill(f,{typed='',spoken='',source='Ovoz',photo,follow}={}){
+  if(follow)bases.set(f,follow);else bases.delete(f)
+  f.elements.note.value=typed;f.elements.note.style.height=''
+  f.elements.transcript.value=spoken
+  f.querySelector('.speech-label').textContent=source
+  if(photo)photos.set(f,photo);else photos.delete(f)
+  display(f)
+ }
  function bindComposer(id,follow=false){
   const f=$(id),field=f.elements.note
   field.oninput=()=>{note(f,'');field.style.height='';field.style.height=Math.min(145,field.scrollHeight+2)+'px'}
+  f.elements.transcript.oninput=()=>{
+   const tag=f.querySelector('.speech-label')
+   if(!tag.textContent.includes('tahrirlangan'))tag.textContent+=' · tahrirlangan'
+   note(f,'')
+  }
   field.onkeydown=e=>{
    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){
     e.preventDefault();f.requestSubmit()
@@ -27,34 +68,23 @@ const desk=(()=>{
   }
   f.onsubmit=e=>{
    e.preventDefault()
-   if(voice)return stopVoice()
-   const text=field.value.trim()
-   if(!text){field.focus();note(f,'Xabar yozing yoki tayyor misolni tanlang.');return}
-   run(text,f,follow)
+   const typed=field.value.trim(),spoken=f.elements.transcript.value.trim(),photo=photos.get(f)
+   if(!typed&&!spoken&&!photo){field.focus();note(f,'Matn, ovoz yoki surat qo‘shing.');return}
+   const source=f.querySelector('.speech-label').textContent
+   run([typed,spoken].filter(Boolean).join('\n'),f,follow,{typed,spoken,photo,source})
   }
   f.querySelector('.file-button').onclick=()=>importText(f)
-  f.querySelector('.photo-button').onclick=()=>openTool('vision')
-  f.querySelector('.mic-button').onclick=()=>voice?stopVoice():voiceOptions(f)
+  f.querySelector('.photo-button').onclick=f.querySelector('.photo-preview').onclick=()=>{
+   const session=readSession
+   inspectPhoto(photos.get(f),pic=>{if(f.isConnected&&session===readSession){photos.set(f,pic);display(f)}},mode==='demo')
+  }
+  f.querySelector('.drop-photo').onclick=()=>{photos.delete(f);display(f)}
+  f.querySelector('.drop-speech').onclick=()=>{f.elements.transcript.value='';display(f)}
+  f.querySelector('.mic-button').onclick=()=>speechInput.open(f,()=>display(f))
  }
- function note(f,message){
-  f.querySelector('.desk-note').textContent=message
- }
- function stopVoice(){
-  if(!voice)return
-  const {rec,f}=voice
-  finishVoice(f)
-  try{rec.abort()}catch{}
- }
- function finishVoice(f){
-  voice=null;clearTimeout(stopTimer)
-  f.elements.note.readOnly=false
-  f.querySelector('.mic-button').setAttribute('aria-pressed','false')
-  f.querySelector('.mic-button span').textContent='Ovoz'
-  f.querySelector('button[type=submit]').disabled=false
-  note(f,'Matnni tekshiring, keyin tahlil qiling.')
- }
+ function stopVoice(){speechInput.leave()}
  function importText(f){
-  popup('Suhbat matnini ochish',`<p>TXT, SRT yoki VTT faylini tanlang. Matn qurilmangizda o‘qiladi. Audio va video uchun avval transkript kerak.</p>
+  popup('Suhbat matnini ochish',`<p>TXT, SRT yoki VTT faylini tanlang. Matn qurilmangizda o‘qiladi. Audio fayl uchun “Ovoz” tugmasidan foydalaning.</p>
     <label>Matn fayli · 1 MB gacha<input type="file" id="textSource" accept=".txt,.srt,.vtt"></label>
     <div id="excerptEditor" hidden>
      <label>Kerakli gaplarni belgilang yoki matnni tahrirlang<textarea id="excerpt" rows="7" spellcheck="false"></textarea></label>
@@ -92,54 +122,18 @@ const desk=(()=>{
    dlg.close();f.elements.note.focus()
   }
  }
- function voiceOptions(f){
-  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
-  if(!Speech||!window.isSecureContext){
-   note(f,'Bu brauzerda mikrofon ishlamaydi. Xabarni yozing yoki klaviaturadagi diktovkadan foydalaning.')
-   f.elements.note.focus()
-   return
-  }
-  popup('Ovozli so‘rov',`<p>Brauzer ovozni matnga aylantirish uchun o‘z xizmatiga yuborishi mumkin. Maxfiy ma’lumot aytmang. BirIz audio saqlamaydi.</p>
-    <p class="muted">Masalan, “Bir tonna Gala va ikki yuz kilo Golden, yetmish millimetr”. Matnni tahlildan oldin tahrirlashingiz mumkin.</p>
-    <label>Nutq tili<select id="speechLanguage"><option value="uz-UZ">O‘zbekcha</option><option value="ru-RU">Русский</option></select></label>
-    <div class="actions foot"><button type="button" class="btn outline" onclick="dlg.close()">Bekor qilish</button><button type="button" id="voiceBegin" class="btn primary">${icon('mic')}Tinglashni boshlash</button></div>`)
-  $('voiceBegin').onclick=()=>{
-   const lang=$('speechLanguage').value
-   dlg.close()
-   const original=f.elements.note.value.trim()
-   if(original.length>=1200)return note(f,'Matn 1200 belgidan oshmasligi kerak.')
-   try{
-    const rec=new Speech()
-    voice={f,rec};rec.lang=lang;rec.continuous=false;rec.interimResults=true
-    f.querySelector('.mic-button').setAttribute('aria-pressed','true')
-    f.querySelector('.mic-button span').textContent='To‘xtatish'
-    f.elements.note.readOnly=true
-    f.querySelector('button[type=submit]').disabled=true
-    note(f,'Mikrofon ruxsatini kutyapman…')
-    rec.onstart=()=>{if(voice?.rec===rec)note(f,'Tinglayapman…')}
-    rec.onresult=e=>{
-     if(voice?.rec!==rec)return
-     const transcript=Array.from(e.results,r=>r[0].transcript).join(' ')
-     f.elements.note.value=[original,transcript].filter(Boolean).join(' ').slice(0,1200)
-     f.elements.note.scrollTop=f.elements.note.scrollHeight
-    }
-    rec.onerror=e=>{
-     if(voice?.rec!==rec)return
-     finishVoice(f)
-     note(f,({'not-allowed':'Mikrofonga ruxsat berilmadi. Xabarni yozishingiz mumkin.','no-speech':'Nutq eshitilmadi. Qayta urinib ko‘ring.',network:'Ovoz xizmati bilan bog‘lanib bo‘lmadi. Xabarni yozing.','language-not-supported':'Brauzer bu tilni qo‘llamaydi. Xabarni yozing.'})[e.error]||'Nutq aniqlanmadi. Xabarni yozing.')
-    }
-    rec.onend=()=>{if(voice?.rec===rec)finishVoice(f)}
-    stopTimer=setTimeout(stopVoice,45000)
-    rec.start()
-   }catch{finishVoice(f);note(f,'Mikrofon ochilmadi. Xabarni yozing.')}
-  }
+ function leave(){
+  stopVoice()
+  for(const audio of document.querySelectorAll('.speech-slot audio'))audio.pause()
  }
- function leave(){stopVoice()}
  function expand(on){
   expanded=on
   $('products').classList.toggle('unfold',on)
   $('allTools').setAttribute('aria-expanded',String(on))
   $('allTools').innerHTML=(on?'Yig‘ish':'Barchasi · 9')+icon('down',18)
+ }
+ function newRequest(){
+  state=previous=null;fill($('deskAsk'));host.replaceChildren();askHere()
  }
  function askHere(){
   stopVoice();dlg.close()
@@ -148,9 +142,10 @@ const desk=(()=>{
   $('deskAsk').elements.note.focus({preventScroll:true})
  }
  function show(hash){
-  if(sessionMode!==mode){
-   sessionMode=mode;state=previous=null
-   $('deskAsk').reset();note($('deskAsk'),'');host.replaceChildren()
+  const identity=mode+'-'+accountId+'-'+readSession
+  if(sessionMode!==identity){
+   sessionMode=identity;state=previous=null
+   fill($('deskAsk'));host.replaceChildren()
   }
   $('deskMode').children[1].innerHTML=mode==='demo'?'Demo<span> ombori</span>':'<span>Mening </span>omborim'
   const inResults=!!state&&hash==='natija'
@@ -158,9 +153,19 @@ const desk=(()=>{
   if(inResults)draw()
   if(!inResults&&hash==='natija'){history.replaceState(null,'','#bosh');window.scrollTo(0,0)}
  }
- function run(raw,form,follow){
+ function run(raw,form,follow,input){
   stopVoice()
-  if(!db)return ready.then(()=>run(raw,form,follow))
+  if(!db)return ready.then(()=>run(raw,form,follow,input))
+  if(loadingStore||writing)return
+  const prior=follow&&(state?.mix||state?.kind==='quote'&&(input?.photo||input?.spoken))?state:bases.get(form)
+  if(input&&(input.photo||input.spoken||prior||/(?:qizil|yashil|sariq|namunada)/iu.test(raw))){
+   try{
+    if(mode!=='demo'&&(input.photo?.example||input.source.startsWith('Namuna')))return note(form,'Chizilgan misol faqat demo omborida ishlaydi.')
+    if(!db.lots.length&&/\d\s*(?:kg|t|quti|kilo|тон|кг)/iu.test(tradeTranscript(raw)))return launchSeller()
+    const combined=combinedRequest(input,db.lots,prior)
+    if(combined)return present(combined,follow)
+   }catch(e){return note(form,e.message)}
+  }
   if(mode==='real'&&!db.lots.length)return launchSeller()
   const transcript=dialogue(raw,db.lots)
   if(transcript?.error)return note(form,transcript.error)
@@ -185,23 +190,45 @@ const desk=(()=>{
   }else if(['calc','tender'].includes(parsed.intent)){
    return pilot(tradeTranscript(raw),true,parsed.intent)
   }else return openTool(parsed.intent)
+  present(next,follow)
+ }
+ function present(next,follow){
+  leave()
   previous=follow?state:null
   state=next
   if(location.hash!=='#natija')history.pushState(null,'','#natija')
   show('natija')
  }
  function draw(){
-  const quote=state.kind==='quote'
+  const quote=state.kind==='quote',sample=state.kind==='sample'
   host.innerHTML=`<div class="desk-crumb">
    <button id="newAsk">${icon('back',18)} Yangi so‘rov</button>
+   ${state.mix?'<button id="editSources">'+icon('edit',17)+' So‘rovni tahrirlash</button>':''}
    ${previous?'<button id="rewind">'+icon('history',17)+' Oldingi natija</button>':''}</div>
    <div class="request-heading">${state.analysis?'':`<div class="user-line">${esc(state.raw)}</div>`}
-   <div class="pilot-label">${icon('spark',17)} SavdoPilot</div>
-   <h1 id="answerTitle" tabindex="-1">${quote?'Narx taklifi':state.kind==='truck'?'Xaridorlar qarzi':state.kind==='price'?'Ombordagi narxlar':'Ombor qoldig‘i'}</h1></div>
-   ${state.analysis?tracePanel(state.analysis):''}<div id="answerBody"></div><div class="next-request">${composer('followAsk',true)}</div>`
-  $('newAsk').onclick=()=>{$('deskAsk').reset();note($('deskAsk'),'');askHere()}
+   <div class="pilot-label">${icon('mic',17)} SavdoPilot</div>
+   <h1 id="answerTitle" tabindex="-1">${quote?'Narx taklifi':sample?'Namuna tahlili':state.kind==='truck'?'Xaridorlar qarzi':state.kind==='price'?'Ombordagi narxlar':'Ombor qoldig‘i'}</h1></div>
+   ${sampleCard(state)}${state.analysis?tracePanel(state.analysis):''}<div id="answerBody"></div><div class="next-request">${composer('followAsk',true)}</div>`
+  $('newAsk').onclick=newRequest
+  if($('editSources'))$('editSources').onclick=()=>{
+   const f=$('deskAsk')
+   fill(f,state.mix);askHere()
+   if(state.mix.follow)note(f,'Tuzatish avvalgi talabga qo‘shiladi.')
+  }
+  if(state.inspection){
+   const photo=state.mix.photo
+   markPoints($('reviewPicture'),photo.canvas,photo.points)
+   $('reviewEdit').onclick=host.querySelector('.sample-zoom').onclick=()=>inspectPhoto(photo,pic=>{
+    state.mix={...state.mix,photo:pic}
+    state.inspection=inspectionOf(pic,state.mix.rules)
+    const f=$('followAsk')
+    const draft={typed:f.elements.note.value,spoken:f.elements.transcript.value,photo:photos.get(f),source:f.querySelector('.speech-label').textContent}
+    draw();fill($('followAsk'),draft)
+   },mode==='demo')
+  }
   if($('rewind'))$('rewind').onclick=()=>{stopVoice();[state,previous]=[previous,state];draw()}
   if(quote)drawQuote()
+  else if(sample)$('answerBody').innerHTML='<p class="sample-tip">Taklif tayyorlash uchun quyida ombordagi nav va vaznni kiriting. Masalan, “Gala 500 kg”.</p>'
   else drawReport()
   bindComposer('followAsk',true)
   if(!quote)$('followAsk').elements.note.placeholder='Yana nimani bilmoqchisiz?'
@@ -312,6 +339,8 @@ const desk=(()=>{
   stopVoice()
   const modeName=mode==='demo'?'Demo ombori':'Mening omborim'
   form('Taklifni saqlash',`<div class="span"><b>${modeName} · ${money(plan.total)}</b><p>${plan.rows.map(r=>esc(r.params.name)+' · '+kg(r.params.qty)).join('<br>')}</p>${volatile?'<p class="warn">Vaqtinchalik xotira. Sahifa yopilsa, taklif yo‘qoladi.</p>':''}</div>
+   ${state.inspection?'<p class="span muted">'+esc(inspectionNote(state.inspection))+'. Faqat sanoq xulosasi saqlanadi. Surat va audio saqlanmaydi.</p>':''}
+   ${state.inspection?.review||state.missing?'<label class="span permission"><input type="checkbox" required> Namuna talabini xaridor bilan aniqlashtirish kerakligini tushundim.</label>':''}
    ${negotiation(plan,state.analysis)?.over.length?'<label class="span permission"><input type="checkbox" required> Narx chegaradan yuqori ekanini tekshirdim.</label>':''}
    ${input('Xaridor yoki do‘kon','buyer','','required maxlength="100" autocomplete="off"','span')}
    <p class="span muted">Har bir partiya uchun alohida taklif yaratiladi. Mahsulot jo‘natilmaydi va xaridorga xabar ketmaydi.</p>`,
@@ -321,28 +350,44 @@ const desk=(()=>{
      if(state.analysis){
       const {maximum,delivery}=state.analysis
       for(const o of orders){
+       if(state.inspection)o.note+=' · '+inspectionNote(state.inspection)
+       if(state.missing)o.note+=' · Rang talabi tekshirilmagan'
        if(maximum)o.note+=' · Narx chegarasi '+money(maximum)+'/kg'
        if(delivery)o.note+=' · Xaridor aytgan vaqt «'+delivery+'» ('+day()+')'
       }
      }},'Taklif saqlandi')){
-     popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(plan.total)}</p>${quickOrders(orders)}<div class="actions foot">${shareOrders(orders)}${button('Yangi so‘rov',"dlg.close();document.getElementById('newAsk').click()",'plus','outline')}${button('Buyurtmalar',"go('orders')",'bag','primary')}</div>`)
+     popup('Taklif saqlandi',`<p>${esc(v.buyer)} · ${money(plan.total)}</p>${quickOrders(orders)}<div class="actions foot">${shareOrders(orders)}${button('Yangi so‘rov',"desk.newRequest()",'plus','outline')}${button('Buyurtmalar',"go('orders')",'bag','primary')}</div>`)
     }else if(!dlg.open)draw()
    })
  }
  $('firstComposer').innerHTML=composer('deskAsk')
  bindComposer('deskAsk')
  for(const b of landing.querySelectorAll('[data-sample]'))b.onclick=()=>{
-  const field=$('deskAsk').elements.note
-  field.value=samples[+b.dataset.sample]
-  run(field.value,$('deskAsk'),false)
+  const f=$('deskAsk')
+  fill(f,{typed:samples[+b.dataset.sample]})
+  f.requestSubmit()
+ }
+ $('mixDemo').onclick=async()=>{
+  if(!db)await ready
+  if(mode!=='demo'){if(!await loadDB('demo'))return;history.pushState(null,'','#pilot');route()}
+  if(mode!=='demo')return
+  const f=$('deskAsk'),session=readSession,btn=$('mixDemo')
+  const sample={typed:'500 kg Gala kerak.',photo:measuredPhoto(appleExample(),true)}
+  const draft=[f.elements.note.value,f.elements.transcript.value,photos.get(f)]
+  btn.disabled=true;note(f,'Sinov audiosi qurilmada tahlil qilinmoqda…')
+  let spoken=''
+  try{spoken=await localTranscript(exampleBlob())}catch{}
+  finally{btn.disabled=false}
+  if(session!==readSession||dlg.open||host.hidden===false||draft[0]!==f.elements.note.value||draft[1]!==f.elements.transcript.value||draft[2]!==photos.get(f))return
+  fill(f,{...sample,spoken:spoken||'Yetmish millimetr. Namunada kamida uchta qizil olma.',source:spoken?'Namuna · audiodan':'Namuna · transkript'})
+  f.scrollIntoView({block:'center'})
+  note(f,(spoken?'Sun’iy ovozdan tanildi. Surat chizilgan.':'Audio tanilmadi. Tayyor transkript va chizilgan surat ishlatildi.')+' “Tahlil qilish”ni bosing.')
  }
  for(const b of landing.querySelectorAll('[data-tool]'))b.onclick=()=>openTool(b.dataset.tool)
  for(const b of landing.querySelectorAll('[data-place]'))b.onclick=()=>toSite('sayr/'+b.dataset.place)
  $('allTools').onclick=()=>expand(!expanded)
  window.addEventListener('pagehide',leave)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
- document.addEventListener('click',e=>{if(voice&&!voice.f.contains(e.target))leave()},true)
- document.addEventListener('keydown',e=>{if(e.key==='Escape')leave()})
  expand(false)
- return {leave,show,askHere,expand}
+ return {leave,show,askHere,expand,newRequest}
 })()

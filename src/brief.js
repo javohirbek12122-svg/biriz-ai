@@ -9,7 +9,7 @@ function tradeTranscript(text){
   .replace(/(?:yarim|ярим|половина)/gu,'0.5')
   .replace(/(\d+|bir|ikki|uch|tort|besh|olti|yetti|sakkiz|toqqiz|on)\s*(?:ta\s+)?(?:dona\s+)?quti/gu,'$1 quti')
   .replace(/(\d+)\s*ta\s*kg/gu,'$1 kg')
- const number=new RegExp('(?<!\\p{L})(?:(?:'+Object.keys(tradeNumbers).join('|')+')(?!\\p{L})\\s*)+(?=(?:kg|kilo|ton|mm|millimetr|quti|кг|кил|тон|мм|миллиметр|қути|ящик))','gu')
+ const number=new RegExp('(?<!\\p{L})(?:(?:'+Object.keys(tradeNumbers).join('|')+')(?!\\p{L})\\s*)+(?=(?:kg|kilo|ton|mm|millimetr|quti|кг|кил|тон|мм|миллиметр|қути|ящик|dona|ta |som|foiz|штук|процент|сум|сўм))','gu')
  return words.replace(number,phrase=>{
   let total=0,partial=0
   for(const word of phrase.trim().split(/\s+/)){

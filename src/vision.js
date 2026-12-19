@@ -35,6 +35,11 @@ function startVision(){
 }
 function sampleImage(){
  ++photoToken
+ const c=appleExample()
+ $('scanColor').value='all';$('diameter').value=5
+ scan={canvas:c,example:true,lot:'',history:[]};$('scanLot').value='';rescan()
+}
+function appleExample(){
  const c=document.createElement('canvas');c.width=800;c.height=500
  const ctx=c.getContext('2d')
  ctx.fillStyle='#f4f6ee';ctx.fillRect(0,0,c.width,c.height)
@@ -47,8 +52,7 @@ function sampleImage(){
   ctx.beginPath();ctx.moveTo(0,-85);ctx.bezierCurveTo(113,-127,130,43,57,89);ctx.bezierCurveTo(30,106,18,87,0,88);ctx.bezierCurveTo(-36,90,-58,121,-92,29);ctx.bezierCurveTo(-123,-63,-69,-116,0,-85);ctx.fill()
   ctx.shadowColor='transparent';ctx.lineWidth=7;ctx.strokeStyle='#6b4327';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-78);ctx.quadraticCurveTo(-2,-106,15,-119);ctx.stroke();ctx.restore()
  }
- $('scanColor').value='all';$('diameter').value=5
- scan={canvas:c,example:true,lot:'',history:[]};$('scanLot').value='';rescan()
+ return c
 }
 async function pickImage(input){
  const file=input.files?.[0];if(!file)return

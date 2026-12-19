@@ -1,8 +1,24 @@
-# BirIz AI · 7.1
+# BirIz AI · 8.0
 
 [Onlayn sayt](https://biriz-savdo.javohir-javo-1585.chatgpt.site) · [GitHub Pages demosini ochish](https://javohirbek12122-svg.github.io/biriz-ai/)
 
 BirIz AI meva ulgurji savdosi uchun o‘zbekcha ilova. Sotuvchi partiya kiritadi, xaridor so‘roviga mos taklif tuzadi va jo‘natishdan keyin to‘lovni qayd etadi. SavdoPilot matnni qurilmada lug‘at va qoidalar yordamida ajratadi. Ilova haqiqiy pul o‘tkazmaydi.
+
+## Ovoz, matn va surat
+
+[BirIz AI 8.0](https://biriz-savdo.javohir-javo-1585.chatgpt.site) bosh sahifasida **Uchalasini sinash**ni tanlang. Tugma demo omboriga o‘tadi. Yozilgan 500 kg Gala talabiga qurilmada tanilgan sun’iy ovoz va oltita olma chizilgan namuna birikadi. Audio ochilmasa yoki tanilmasa, tayyor transkript aniq belgilanadi. **Tahlil qilish**ni bosing. Yangi demo omboridagi narx 4 000 000 so‘m. Audio orqali berilgan talab 70 mm va namunada kamida uchta qizil olma. Rasmda ikkita qizil belgi bor. Bitta yetishmaydi.
+
+1. O‘z so‘rovingiz uchun navni yozing. Masalan, “Golden”. **Ovoz** tugmasi bilan ovoz kiriting. “Ikki yuz kilo” desangiz, Golden uchun vazn 200 kg bo‘ladi. Tanish natijasini tekshirib, **So‘rovga qo‘shish**ni bosing.
+2. **Surat** orqali kamera yoki JPG, PNG, WebP faylini tanlang. Chegara 16 MB. Oq fonda alohida turgan olmalarni qo‘llang. Xato belgini o‘chirish uchun uni bosing. Rangni tanlab, yetishmagan olma ustiga bosing. **Ortga** oxirgi tahrirni bekor qiladi. **Suratni qo‘shish** orqali tasdiqlang.
+3. “Namunada kamida 3 ta qizil olma”, “kamida 50% yashil” yoki “faqat sariq” shartini sinang. **Tahlil qilish**dan so‘ng **Tuzatish** rang va sanoqni qayta hisoblaydi. Rang va kontur algoritmi adashishi mumkin. Bir surat barcha navlar uchun umumiy namuna. Undan kg, haqiqiy diametr, nav yoki ichki sifat hisoblanmaydi.
+4. **Talab manbalari** orqali yozuv va nutqdan olingan qiymatlarni tekshiring. Masalan, “Gala 200 kg” ortidan “Gala 300 kg” kelsa, tizim miqdorlarni o‘zi qo‘shmaydi. “300 kg qil” yoki “300 kg qo‘sh” deb aniqlik kiriting. Rang mos kelmasa, saqlashdan oldin ogohlantirishni tasdiqlang.
+5. SavdoPilot taklif saqlanganda omborga hisob va suratdagi sanoq xulosasini yozadi. Asl matn, transkript, audio va rasm shu jarayonda saqlanmaydi. Alohida **BirIz Vision** bo‘limi suratni partiyaga saqlash imkonini beradi.
+
+### Ovoz rejimlari
+
+- **O‘zbekcha · qurilmada** mikrofon yoki fayldagi 12 soniyagacha qisqa ovozni tahlil qiladi. 37 ibora ro‘yxati oynada ko‘rinadi. Har bir iborani alohida va ravon ayting. Audio qurilmadan chiqmaydi. Model 16 kHz tovushdan 12 ta spektral koeffitsiyent olib, eSpeak NG sun’iy ovoz namunalari bilan dinamik vaqt moslashtirish (DTW) orqali solishtiradi. Natija eng yaqin ibora bo‘lib, xato tanilishi mumkin. Turli odamlarning jonli ovozidagi aniqlik o‘lchanmagan.
+- **Erkin nutq** o‘zbekcha va ruscha Web Speech API orqali ishlaydi. Qo‘llaydigan brauzer, mikrofon ruxsati va nutq xizmati kerak. Brauzer ovozni tashqi xizmatiga yuborishi mumkin. Maxfiy ma’lumot ishlatmang. Mos Chrome brauzerlarida fayldan tanish 45 soniyagacha. Ikkala rejimda fayl chegarasi 8 MB. Dekodlash brauzerdagi formatlarga bog‘liq. Muammo bo‘lsa, transkriptni qo‘lda kiriting.
+- Demo ovozi **Sinov audiosi · qurilmada** bo‘limida tinglanadi. Namuna eSpeak NG o‘zbekcha ovozi bilan alohida yaratilgan. Akustik namunalarni qayta tayyorlash uchun ixtiyoriy muhitda NumPy va espeakng-loader 0.2.4 o‘rnatib, python tools/speech.py buyrug‘ini bajaring. Kundalik foydalanishda bu paketlar va API kaliti kerak emas.
 
 ## Onlayn savdo
 
@@ -48,7 +64,7 @@ Bosh sahifada xaridor xabarini kiriting. Telefonda natija kartasi birinchi ko‘
 
 **Ovoz** tugmasida o‘zbekcha yoki ruscha nutqni tanlang va tinglashni boshlang. Ovoz faqat tasdiqdan keyin yoqiladi. Brauzer nutqni tanish uchun ovozni o‘z xizmatiga uzatishi mumkin. Maxfiy ma’lumot aytmang. BirIz audio yozuvni saqlamaydi. Brauzer, til yoki internet ovozli kiritishga mos kelmasa, xabarni yozing. Matn tahlildan oldin tekshiriladi.
 
-**Fayl** belgisi UTF-8 formatidagi TXT, SRT yoki VTT matnlarini qurilmada ochadi. Fayl chegarasi 1 MB. Kerakli parchani belgilang yoki tahrirlang. Xabar chegarasi 1 200 belgi. Bu funksiya tayyor transkript bilan ishlaydi. Audio yoki video faylni bevosita ochmaydi.
+**Fayl** belgisi UTF-8 formatidagi TXT, SRT yoki VTT matnlarini qurilmada ochadi. Fayl chegarasi 1 MB. Kerakli parchani belgilang yoki tahrirlang. Xabar chegarasi 1 200 belgi. Bu funksiya tayyor transkript bilan ishlaydi. Audio uchun **Ovoz** tugmasini tanlang.
 
 ## Meva markazi
 
@@ -116,6 +132,8 @@ node journey.test.cjs
 node seller.test.cjs
 node conversation.test.cjs
 node watch.test.cjs
+node fusion.test.cjs
+node acoustic.test.cjs
 node backend/test.mjs
 ```
 

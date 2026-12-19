@@ -1,11 +1,12 @@
 'use strict'
 // Keep each source line so the seller can review the interpretation before saving.
-function dialogue(raw,lots){
- if(!/\n|(?:xaridor|sotuvchi|mijoz|покупатель|клиент|продавец)\s*:|(?:so[‘’ʻʼ']?m|uzs|сум)\s*\/\s*(?:kg|кг)/iu.test(raw))return
+function dialogue(raw,lots,prior,combined=false){
+ if(!combined&&!/\n|(?:xaridor|sotuvchi|mijoz|покупатель|клиент|продавец)\s*:|(?:so[‘’ʻʼ']?m|uzs|сум)\s*\/\s*(?:kg|кг)/iu.test(raw))return
  const messages=raw.trim().split(/\r?\n/).filter(s=>s.trim())
  if(messages.length>50)return {error:'Bir safar uchun 50 tagacha xabarni tanlang.'}
  const evidence=[],warnings=[]
- let mm,maximum,delivery,ru=false,context=[]
+ let mm=prior&&!prior.assumed?prior.mm:undefined,maximum=prior?.analysis?.maximum,delivery=prior?.analysis?.delivery
+ let ru=prior?.ru||false,context=prior?.items?.map(item=>({...item}))||[]
  const qtyPattern=/\d\s*(?:kg|кг|кил|kilo|ton|тон|t\b|quti|ящик|қути)/iu
  for(const [i,source] of messages.entries()){
   const origin=source.trim()
@@ -28,6 +29,7 @@ function dialogue(raw,lots){
   const normalized=tradeTranscript(text)
   const measure=qtyPattern.test(normalized)
   const dim=/\d\s*(?:mm|мм|millimetr|миллиметр)/u.test(normalized)
+  if(combined&&/(qizil|sariq|yashil|қизил|сариқ|яшил|красн|зел[её]н|ж[её]лт|namunada|suratda|rasmda)/iu.test(text))labels.push('Surat bilan solishtirish')
   if(!measure&&!dim){
    if(!labels.length||/\d\s*(?:som|uzs|сум|сўм|%)/u.test(normalized)){
     labels.push('Qo‘shimcha gap')
@@ -35,7 +37,14 @@ function dialogue(raw,lots){
    }
    mark(labels.join(' · '));continue
   }
-  const parsed=tradeRead(text,lots)
+  // A colour fraction is a check against the photo, not a price adjustment.
+  const ordered=combined?text.replace(/\d+\s*(?:foiz|%)\s*(?=qizil|sariq|yashil|красн|зел[её]н|ж[её]лт)/gu,' '):text
+  const parsed=tradeRead(ordered,lots)
+  if(parsed.error)return {error:(i+1)+'-qator · '+parsed.error}
+  if(combined&&parsed.intent==='manual'&&parsed.qty&&context.length===1&&/qil|ozgartir|qosh|сделай|добавь|қўш|қил/iu.test(normalized)){
+   parsed.intent='quote'
+   parsed.items=[{name:context[0].name,qty:parsed.qty,boxes:parsed.boxes}]
+  }
   if(!['quote','diameter'].includes(parsed.intent))return {error:(i+1)+'-qatorni aniqlashtiring. '+(parsed.error||'Har nav uchun aniq vazn va nom kiriting.')}
   if(parsed.mm){
    if(mm&&mm!==parsed.mm&&!/qil|almashtir|сделай|ўзгартир/iu.test(text))return {error:'Turli diametrlar bor. Bitta talabni tanlang.'}
@@ -58,10 +67,12 @@ function dialogue(raw,lots){
  return {kind:'quote',raw,items:context,mm:mm||65,assumed:!mm,ru,analysis:{evidence,warnings,maximum,delivery}}
 }
 function tracePanel(data){
- return `<section class="trace"><div class="trace-heading">${icon('spark',21)}<b>Suhbat tahlili</b> <span>${data.evidence.length} ta xabar</span></div>
+ if(!data.evidence.length&&!data.warnings.length)return ''
+ const mixed=data.evidence.some(e=>e.from)
+ return `<section class="trace"><div class="trace-heading">${icon('list',21)}<b>${mixed?'Talab manbalari':'Suhbat tahlili'}</b> <span>${data.evidence.length} ta xabar</span></div>
   <div class="trace-tags">${data.maximum?'<span>Chegara · '+money(data.maximum)+'/kg</span>':''}${data.delivery?'<span>So‘ralgan vaqt · '+esc(data.delivery)+'</span>':''}</div>
   ${data.warnings.map(w=>'<p class="live-error">'+esc(w)+'</p>').join('')}
-  <details><summary>Qaysi xabardan olindi?</summary><ol>${data.evidence.map(e=>`<li><span>${esc(e.source)}</span><strong>${esc(e.label)}</strong></li>`).join('')}</ol></details></section>`
+  <details ${mixed&&data.evidence.length<=3?'open':''}><summary>Qaysi xabardan olindi?</summary><ol>${data.evidence.map(e=>`<li>${e.from?'<b>'+esc(e.from)+' · </b>':''}<span>${esc(e.source)}</span><strong>${esc(e.label)}</strong></li>`).join('')}</ol></details></section>`
 }
 function negotiation(plan,analysis){
  if(!analysis?.maximum||plan.short)return null
@@ -69,7 +80,7 @@ function negotiation(plan,analysis){
  return {difference:sum(over,r=>sum(r.plan.rows,line=>cost(line.g,r.plan.price)-cost(line.g,analysis.maximum))),over:over.map(r=>r.params.name)}
 }
 function informedReply(plan,state){
- const base=tradeReply(plan,state.ru)
+ const base=tradeReply(plan,state.ru)+(state.inspection?'\n'+inspectionReply(state.inspection,state.ru):'')
  const risk=negotiation(plan,state.analysis)
  if(!risk?.over.length)return base
  return base+'\n'+(state.ru?'Цена выше указанного предела. Обсудим условия?':'Narximiz siz aytgan chegaradan yuqori. Shartlarni kelishib olamizmi?')
